@@ -77,7 +77,9 @@ function normalizeRelativePath(basePath: string, relativePath: string): string {
     }
   }
 
-  return normalized.join('/')
+  // Glob keys are rooted at `/src/...`; preserve the leading slash so the
+  // normalized path can be used for an exact lookup.
+  return `/${normalized.join('/')}`
 }
 
 function getCurrentContentPath(): string | null {
@@ -90,7 +92,9 @@ function getCurrentContentPath(): string | null {
 
   if (!routePrefix) return null
 
-  const contentId = pathname.slice(routePrefix === 'posts' ? 'blog/'.length : 'portfolio/'.length)
+  const contentId = pathname
+    .slice(routePrefix === 'posts' ? 'blog/'.length : 'portfolio/'.length)
+    .replace(/\.html$/, '')
   if (!contentId) return null
 
   return `/src/content/${routePrefix}/${contentId}`
