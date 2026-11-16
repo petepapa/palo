@@ -151,9 +151,9 @@ import hero from './breakout-full.jpg'
 <BreakoutImage src={hero} alt="..." />
 ```
 
-BreakoutImage resolves `./` paths via an eager glob on `src/content/**` — matched by **filename**. Use unique filenames per post folder to avoid collisions.
+BreakoutImage resolves `./` paths via an eager glob on `src/content/**`, first matching the current post folder and then falling back only when the filename is globally unique. Reusing names such as `cover.jpg` across posts is supported.
 
-通过 `src/content/**` 的 eager glob 按**文件名**匹配 `./` 路径。每个文章目录请使用唯一文件名，避免冲突。
+通过 `src/content/**` 的 eager glob 优先匹配当前文章目录，只有文件名全站唯一时才按 basename 回退。不同文章复用 `cover.jpg` 也是安全的。
 
 #### Decorative images
 
@@ -239,13 +239,13 @@ Same photo, three layouts:
 ### Tips
 
 1. **Always `./` in MDX** — co-locate demo images in the post folder; run `copy-images` only needed for frontmatter covers, not BreakoutImage
-2. **Unique filenames** — glob matches by basename; avoid generic names like `photo.jpg` across posts
+2. **Co-locate images** — `./` paths are resolved against the current post folder; repeated names such as `cover.jpg` are supported
 3. **Landscape photos work best** — component assumes horizontal hero shots
 4. **Mix layouts** — `full` for key moments, `contained` for inline support
 5. **Enable TOC carefully** — breakout width resets inside TOC layout on desktop
 
 1. **MDX 中始终用 `./`** — 演示图放在文章目录；`copy-images` 仅 frontmatter 封面需要，BreakoutImage 不需要
-2. **文件名唯一** — glob 按 basename 匹配；避免多篇文章共用 `photo.jpg`
+2. **图片同目录** — `./` 路径会按当前文章目录解析，多篇文章共用 `cover.jpg` 也不会冲突
 3. **横向照片最佳** — 组件面向横向主视觉
 4. **混合布局** — 关键时刻用 `full`，辅助图用 `contained`
 5. **TOC 注意** — 桌面端 TOC 模式下 breakout 宽度会收拢
@@ -262,9 +262,9 @@ Usually caused by **public path strings** (`/posts/post-image-1.jpg`) missing me
 
 #### Wrong image appears for `./` path
 
-Another post uses the same filename. Rename to a unique name (e.g. `breakout-full.jpg`).
+The relative path could not be resolved against the current post folder. Check that the image exists beside the post, or import it as `ImageMetadata`.
 
-其他文章使用了相同文件名。重命名为唯一名称（如 `breakout-full.jpg`）。
+相对路径无法在当前文章目录中解析。请确认图片与文章同目录，或先 import 成 `ImageMetadata`。
 
 #### Breakout misaligned horizontally
 

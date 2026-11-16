@@ -27,9 +27,9 @@ import { isImageMetadata, isRelativeContentImage, syncCoLocatedPublicMirror } fr
 import { getDominantColor } from '@utils/imageColor'
 
 // ═══════════════════════════════════════════════════════════════════
-// 🔬 Eager Glob 引擎：构建时一次性导入全站内容图片，
-//    使 BreakoutImage 能解析 MDX 中传入的纯相对路径（如 ./cover.jpg）
-//    并通过 filename → ImageMetadata 索引快速命中。
+// 🔬 Eager Glob 引擎：构建时一次性导入全站内容图片。
+//    相对路径先按当前文章目录精确匹配；只有在全站文件名唯一时，
+//    才允许 basename 回退，避免多篇文章共用 cover.jpg 时串图。
 // ═══════════════════════════════════════════════════════════════════
 // 不使用 import: 'default' —— 改为完整模块对象再提取 .default，确保获得
 // Astro 图片管道的完整 ImageMetadata（含 width/height/format），而非退化 URL 字符串。
@@ -44,7 +44,8 @@ type ResolvedImageEntry = {
   filePath: string
 }
 
-const imageByFilename: Record<string, ResolvedImageEntry> = {}
+const imageByPath: Record<string, ResolvedImageEntry> = {}
+const imagesByFilename: Record<string, ResolvedImageEntry[]> = {}
 for (const [filePath, mod] of Object.entries(contentImageGlob)) {
   const metadata = (mod as { default: unknown }).default
   if (isImageMetadata(metadata)) {
@@ -55,8 +56,44 @@ for (const [filePath, mod] of Object.entries(contentImageGlob)) {
         ? `/projects/${filePath.replace('/src/content/projects/', '')}`
         : metadata.src
 
-    imageByFilename[filename] = { metadata, publicPath, filePath }
+    const entry = { metadata, publicPath, filePath }
+    imageByPath[filePath] = entry
+    const filenameEntries = imagesByFilename[filename] ?? []
+    filenameEntries.push(entry)
+    imagesByFilename[filename] = filenameEntries
   }
+}
+
+function normalizeRelativePath(basePath: string, relativePath: string): string {
+  const parts = [...basePath.split('/'), ...relativePath.split('/')]
+  const normalized: string[] = []
+
+  for (const part of parts) {
+    if (!part || part === '.') continue
+    if (part === '..') {
+      normalized.pop()
+    } else {
+      normalized.push(part)
+    }
+  }
+
+  return normalized.join('/')
+}
+
+function getCurrentContentPath(): string | null {
+  const pathname = Astro.url.pathname.replace(/^\/+|\/+$/g, '')
+  const routePrefix = pathname.startsWith('blog/')
+    ? 'posts'
+    : pathname.startsWith('portfolio/')
+      ? 'projects'
+      : null
+
+  if (!routePrefix) return null
+
+  const contentId = pathname.slice(routePrefix === 'posts' ? 'blog/'.length : 'portfolio/'.length)
+  if (!contentId) return null
+
+  return `/src/content/${routePrefix}/${contentId}`
 }
 
 /**
@@ -73,10 +110,22 @@ function resolveBreakoutImageSrc(rawSrc: string | ImageMetadata): {
     return { resolvedSrc: rawSrc }
   }
 
-  const filename = rawSrc.replace(/^\.\//, '').split('/').pop()!
-  const match = imageByFilename[filename]
+  const currentContentPath = getCurrentContentPath()
+  const normalizedPath = currentContentPath
+    ? normalizeRelativePath(currentContentPath, rawSrc)
+    : null
+  const exactMatch = normalizedPath ? imageByPath[normalizedPath] : undefined
+  const filename = rawSrc.split('/').pop()!
+  const filenameMatches = imagesByFilename[filename] ?? []
+  const match = exactMatch ?? (filenameMatches.length === 1 ? filenameMatches[0] : undefined)
 
   if (!match) {
+    if (filenameMatches.length > 1 && import.meta.env.DEV) {
+      console.warn(
+        `[BreakoutImage] 无法唯一解析相对图片 "${rawSrc}"。` +
+          ' 请确认图片位于当前文章目录，或改用 import 得到的 ImageMetadata。',
+      )
+    }
     return { resolvedSrc: rawSrc }
   }
 

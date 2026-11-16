@@ -267,22 +267,15 @@ function resolveImageFromGlob(
     }
 
     // ── 文件名回退匹配 ──
-    // 当精确路径推算偏差（如 contentDir 与实际目录结构不一致）时，
-    // 提取文件名在 glob 中做 basename 查找，与 BreakoutImage 行为一致。
+    // 当精确路径推算偏差时，仅允许全局唯一的 basename 回退。
+    // 多个同名文件不能猜测归属，否则会静默返回另一篇内容的图片。
     const filename = normalizedImagePath.split('/').pop()!
-    for (const [globKey, metadata] of Object.entries(allGlobImages)) {
-      if (globKey.endsWith('/' + filename) || globKey.split('/').pop() === filename) {
-        // 优先匹配与 collection 相关的路径
-        if (globKey.includes(`/content/${basePath}/`)) {
-          return import.meta.env.DEV ? buildContentImageMetadata(metadata, globKey) : metadata
-        }
-      }
-    }
-    // 放宽约束：跨 collection 也接受（作为最终回退）
-    for (const [globKey, metadata] of Object.entries(allGlobImages)) {
-      if (globKey.split('/').pop() === filename) {
-        return import.meta.env.DEV ? buildContentImageMetadata(metadata, globKey) : metadata
-      }
+    const candidates = Object.entries(allGlobImages).filter(
+      ([globKey]) => globKey.split('/').pop() === filename,
+    )
+    if (candidates.length === 1) {
+      const [globKey, metadata] = candidates[0]
+      return import.meta.env.DEV ? buildContentImageMetadata(metadata, globKey) : metadata
     }
   }
 
