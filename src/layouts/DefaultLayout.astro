@@ -143,7 +143,6 @@ const navMinHeight = themeConfig.navigation?.minHeight ?? '6rem'
 const fixedHeader = themeConfig.navigation?.fixedHeader ?? layout.fixedHeader
 const headerBgOpacity = themeConfig.navigation?.headerBackgroundOpacity ?? layout.headerBackgroundOpacity ?? 0.45
 const headerBgBlur = themeConfig.navigation?.headerBackgroundBlur ?? layout.headerBackgroundBlur ?? '10px'
-/* eslint-disable-next-line no-unused-vars */
 const shieldHeaderPosition = fixedHeader ? 'fixed' : 'absolute'
 
 // ── .palo-nav-list 间距配置（CSS 变量驱动，不依赖动态 Tailwind 类名拼接） ──
@@ -625,6 +624,7 @@ const themeVariablesCss = `
 :root:root {
   --header-height: var(--nav-min-height);
   --nav-min-height: ${navMinHeight};
+  --header-position: ${shieldHeaderPosition};
   --header-bg-opacity: ${headerBgOpacity};
   --header-bg-blur: ${headerBgBlur};
 
@@ -867,7 +867,7 @@ ${bodyLineHeights}
 
       /* Header 背景与 Header.astro 内联关键 CSS 保持像素级一致，避免盾牌释放时跳变 */
       html:not([data-css-ready="true"]) header {
-        position: ${shieldHeaderPosition} !important;
+        position: var(--header-position, fixed) !important;
         inset-block-start: 0 !important;
         inset-inline-start: 0 !important;
         inset-inline-end: 0 !important;
@@ -877,18 +877,18 @@ ${bodyLineHeights}
         z-index: 50 !important;
         background-color: color-mix(
           in oklab,
-          var(--background-color, #f8fafc) calc(var(--header-bg-opacity, ${headerBgOpacity}) * 100%),
+          var(--background-color, #f8fafc) calc(var(--header-bg-opacity, 0.45) * 100%),
           transparent
         ) !important;
-        backdrop-filter: blur(var(--header-bg-blur, ${headerBgBlur})) !important;
-        -webkit-backdrop-filter: blur(var(--header-bg-blur, ${headerBgBlur})) !important;
+        backdrop-filter: blur(var(--header-bg-blur, 10px)) !important;
+        -webkit-backdrop-filter: blur(var(--header-bg-blur, 10px)) !important;
         transition: none !important;
       }
 
       html.darkmode:not([data-css-ready="true"]) header {
         background-color: color-mix(
           in oklab,
-          var(--background-color, #0f172a) calc(var(--header-bg-opacity, ${headerBgOpacity}) * 100%),
+          var(--background-color, #0f172a) calc(var(--header-bg-opacity, 0.45) * 100%),
           transparent
         ) !important;
       }
@@ -901,8 +901,8 @@ ${bodyLineHeights}
 
       html:not([data-css-ready="true"]) header.is-menu-open {
         background-color: var(--background-color, #f8fafc) !important;
-        backdrop-filter: blur(var(--header-bg-blur, ${headerBgBlur})) !important;
-        -webkit-backdrop-filter: blur(var(--header-bg-blur, ${headerBgBlur})) !important;
+        backdrop-filter: blur(var(--header-bg-blur, 10px)) !important;
+        -webkit-backdrop-filter: blur(var(--header-bg-blur, 10px)) !important;
       }
 
       html.darkmode:not([data-css-ready="true"]) header.is-menu-open {
