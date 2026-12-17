@@ -6,11 +6,18 @@ type ContactPayload = {
   identity?: unknown
   topics?: unknown
   message?: unknown
+  website?: unknown
 }
 
 type VercelRequest = {
   body?: unknown
-  headers?: { 'content-length'?: string | string[] }
+  headers?: {
+    'content-length'?: string | string[]
+    origin?: string | string[]
+    referer?: string | string[]
+    host?: string | string[]
+    'x-forwarded-host'?: string | string[]
+  }
   method?: string
 }
 
@@ -67,10 +74,59 @@ function respond(res: VercelResponse, status: number, body: Record<string, unkno
   res.status(status).json(body)
 }
 
+function firstHeaderValue(value: string | string[] | undefined): string {
+  const raw = Array.isArray(value) ? value[0] : value
+  return typeof raw === 'string' ? raw.split(',')[0].trim() : ''
+}
+
+function parseOrigin(urlValue: string): string | null {
+  try {
+    const parsed = new URL(urlValue)
+    return parsed.origin === 'null' ? null : parsed.origin
+  } catch {
+    return null
+  }
+}
+
+function isAllowedOrigin(
+  headers: VercelRequest['headers'],
+  configuredSiteUrl?: string,
+): boolean {
+  const allowedOrigins = new Set<string>()
+
+  const siteOrigin = configuredSiteUrl ? parseOrigin(configuredSiteUrl.trim()) : null
+  if (siteOrigin) allowedOrigins.add(siteOrigin)
+
+  const host = firstHeaderValue(headers?.['x-forwarded-host']) || firstHeaderValue(headers?.host)
+  if (host && !/[/?#@\s]/.test(host)) {
+    allowedOrigins.add(`https://${host}`)
+    allowedOrigins.add(`http://${host}`)
+  }
+
+  const originHeader = firstHeaderValue(headers?.origin)
+  if (originHeader) {
+    const requestOrigin = parseOrigin(originHeader)
+    return requestOrigin !== null && allowedOrigins.has(requestOrigin)
+  }
+
+  const refererHeader = firstHeaderValue(headers?.referer)
+  if (refererHeader) {
+    const refererOrigin = parseOrigin(refererHeader)
+    return refererOrigin !== null && allowedOrigins.has(refererOrigin)
+  }
+
+  return host === ''
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST')
     respond(res, 405, { error: 'Method not allowed.' })
+    return
+  }
+
+  if (!isAllowedOrigin(req.headers, contactDeliveryConfig.siteUrl)) {
+    respond(res, 403, { error: 'Forbidden origin.' })
     return
   }
 
@@ -92,6 +148,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
   }
 
   const payload = req.body as ContactPayload
+  if (typeof payload.website === 'string' && payload.website.trim().length > 0) {
+    respond(res, 200, { success: true })
+    return
+  }
+
   const name = typeof payload.name === 'string' ? payload.name.trim() : ''
   const email = typeof payload.email === 'string' ? payload.email.trim() : ''
   const message = typeof payload.message === 'string' ? payload.message.trim() : ''

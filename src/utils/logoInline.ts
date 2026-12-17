@@ -57,6 +57,74 @@ export function isRasterPath(p: string): boolean {
  * Uses sanitize-html (devDependency, already present in the project).
  * Falls back to a regex-only pass if the library is unavailable.
  */
+const ALLOWED_SVG_TAGS = [
+  'svg',
+  'g',
+  'defs',
+  'style',
+  'title',
+  'desc',
+  'path',
+  'rect',
+  'circle',
+  'ellipse',
+  'line',
+  'polyline',
+  'polygon',
+  'linearGradient',
+  'radialGradient',
+  'stop',
+  'clipPath',
+  'mask',
+  'pattern',
+  'symbol',
+  'use',
+  'text',
+  'tspan',
+]
+
+const ALLOWED_SVG_ATTRIBUTES: sanitizeHtml.IOptions['allowedAttributes'] = {
+  '*': [
+    'id',
+    'class',
+    'style',
+    'fill',
+    'fill-opacity',
+    'fill-rule',
+    'stroke',
+    'stroke-width',
+    'stroke-linecap',
+    'stroke-linejoin',
+    'stroke-dasharray',
+    'stroke-dashoffset',
+    'stroke-opacity',
+    'opacity',
+    'transform',
+    'clip-path',
+    'clip-rule',
+    'mask',
+    'filter',
+    'role',
+    'aria-label',
+    'aria-hidden',
+    'focusable',
+  ],
+  svg: ['xmlns', 'xmlns:xlink', 'version', 'viewBox', 'width', 'height', 'x', 'y', 'preserveAspectRatio'],
+  path: ['d', 'pathLength'],
+  rect: ['x', 'y', 'width', 'height', 'rx', 'ry'],
+  circle: ['cx', 'cy', 'r'],
+  ellipse: ['cx', 'cy', 'rx', 'ry'],
+  line: ['x1', 'y1', 'x2', 'y2'],
+  polyline: ['points'],
+  polygon: ['points'],
+  linearGradient: ['x1', 'y1', 'x2', 'y2', 'gradientUnits', 'gradientTransform'],
+  radialGradient: ['cx', 'cy', 'r', 'fx', 'fy', 'gradientUnits', 'gradientTransform'],
+  stop: ['offset', 'stop-color', 'stop-opacity'],
+  use: ['href', 'xlink:href', 'x', 'y', 'width', 'height'],
+  text: ['x', 'y', 'dx', 'dy', 'text-anchor', 'font-family', 'font-size', 'font-weight'],
+  tspan: ['x', 'y', 'dx', 'dy'],
+}
+
 function sanitizeSvg(raw: string): string {
   let cleaned = raw
 
@@ -64,15 +132,28 @@ function sanitizeSvg(raw: string): string {
   cleaned = cleaned.replace(/<\?xml[^?]*\?>/gi, '')
   cleaned = cleaned.replace(/<!DOCTYPE[^>]*>/gi, '')
 
-  // 2. Full sanitization via sanitize-html
+  // 2. Strict SVG whitelist sanitization via sanitize-html
   cleaned = sanitizeHtml(cleaned, {
-    allowedTags: false, // allow all SVG / HTML tags
-    allowedAttributes: false, // allow all attributes (on* still stripped by default)
+    allowedTags: ALLOWED_SVG_TAGS,
+    allowedAttributes: ALLOWED_SVG_ATTRIBUTES,
+    allowedSchemes: ['http', 'https'],
     allowVulnerableTags: true, // needed for <style> inside SVG
+    parser: {
+      lowerCaseTags: false,
+      lowerCaseAttributeNames: false,
+    },
   })
 
-  // 3. Belt-and-suspenders: strip any remaining event handlers & js: URLs
+  // 3. Strip dangerous CSS constructs inside <style> blocks and any leftover js: URLs
   cleaned = cleaned
+    .replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, (_match, cssBody: string) => {
+      const safeCss = cssBody
+        .replace(/expression\s*\(/gi, '/* blocked */(')
+        .replace(/javascript\s*:/gi, '/* blocked */:')
+        .replace(/@import\b/gi, '/* blocked */')
+        .replace(/url\s*\(\s*["']?\s*javascript:/gi, 'url(/* blocked */')
+      return `<style>${safeCss}</style>`
+    })
     .replace(/\s+on\w+\s*=\s*["'][^"']*["']/gi, '')
     .replace(/\s+on\w+\s*=\s*[^\s>]+/gi, '')
     .replace(/javascript\s*:/gi, '')
@@ -91,8 +172,12 @@ function sanitizeSvg(raw: string): string {
 export function getLogoSvg(logoPath: string): string | null {
   if (!logoPath || !isSvgPath(logoPath)) return null
 
-  const normalizedPath = logoPath.replace(/^\//, '')
-  const fullPath = path.join(PUBLIC_DIR, normalizedPath)
+  const normalizedPath = logoPath.replace(/^\/+/, '')
+  const fullPath = path.resolve(PUBLIC_DIR, normalizedPath)
+  if (fullPath !== PUBLIC_DIR && !fullPath.startsWith(PUBLIC_DIR + path.sep)) {
+    console.warn(`[logoInline] Blocked path traversal attempt: ${logoPath}`)
+    return null
+  }
 
   if (!fs.existsSync(fullPath)) {
     console.warn(`[logoInline] SVG not found: ${fullPath}`)

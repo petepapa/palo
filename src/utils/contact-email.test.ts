@@ -59,3 +59,20 @@ test('contact delivery removes line breaks from email headers', async (t) => {
   assert.equal(message.subject, '[Website Contact] New Inquiry from Taylor Bcc: attacker@example.com')
   assert.equal(message.reply_to, payload.email)
 })
+
+test('contact delivery silently drops honeypot submissions without calling fetch', async (t) => {
+  let called = false
+  t.mock.method(globalThis, 'fetch', async () => {
+    called = true
+    return new Response('{}', { status: 200 })
+  })
+
+  const result = await sendContactEmail(
+    { ...payload, website: 'https://spam.example.com' },
+    { apiKey: 're_test', to: 'owner@example.com', from: 'hello@example.com' },
+  )
+
+  assert.equal(result.status, 200)
+  assert.deepEqual(result.body, { success: true })
+  assert.equal(called, false)
+})

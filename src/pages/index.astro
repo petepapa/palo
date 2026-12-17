@@ -7,6 +7,7 @@ import LatestPosts from '@components/LatestPosts.astro'
 import Feature from '@components/Feature.astro'
 import { Link } from 'accessible-astro-components'
 import { Icon } from 'astro-icon/components'
+import heroBg from '@assets/images/hero-bg.png'
 ---
 
 <DefaultLayout hasHero={true}>
@@ -24,7 +25,7 @@ import { Icon } from 'astro-icon/components'
     divider="bottom"
     useContainer={false}
     bg={{
-      image: "/branding/hero-bg.png",
+      image: heroBg,
       video: "",
       color: "",
       fixed: true,
@@ -38,10 +39,10 @@ import { Icon } from 'astro-icon/components'
         alt="Hero Artwork"
         class="w-16 h-16 sm:w-24 sm:h-24 object-contain mb-2"
       />
-      <h2>
+      <h1 class="heading h2">
         Your art doesn't fit in a box.
         Neither should your website.
-      </h2>
+      </h1>
       <div class="w-full">
         <p class="text-lg">
           Palo is a minimalist Astro theme crafted

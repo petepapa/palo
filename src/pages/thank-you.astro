@@ -23,13 +23,13 @@ const pageHeaderAppearance = {
 } as const
 ---
 
-<DefaultLayout title="Thank You" hasHero={true}>
-  <PaloPageHeader title="Splendid!" subtitle="The form was successfully validated." {...pageHeaderAppearance} />
+<DefaultLayout title="Thank You" hasHero={true} noindex={true}>
+  <PaloPageHeader title="Splendid!" subtitle="Thank you for reaching out — your message has been sent." {...pageHeaderAppearance} />
   <section class="container my-16">
     <div class="space-content">
       <Notification type="info">
         <Icon aria-hidden="true" name="ph:info" size={24} />
-        <p>This was a test of the form validation system, no email was sent 😉.</p>
+        <p>Your message is on its way! I'll get back to you as soon as possible.</p>
       </Notification>
       <Link href={ensureTrailingSlash('/contact')} isButton type="primary" animateOnHover animation="boop" pulse>
         <Icon aria-hidden="true" name="ph:envelope" size={24} />

@@ -55,6 +55,12 @@ const { fields, dynamicSections } = contactFormConfig
       <!-- 左侧：联系表单 / Left: Contact form -->
       <div id="contact-form" class="space-content">
         <Form id="contact-form-element" name="contact" action="/thank-you" method="post">
+          <!-- Honeypot field for bot filtering (hidden visually & from assistive tech) -->
+          <div class="palo-hp-field" aria-hidden="true">
+            <label for="contact-website">Website</label>
+            <input id="contact-website" type="text" name="website" tabindex="-1" autocomplete="off" />
+          </div>
+
           <!-- 姓名输入框 / Name input -->
           <Input
             name="firstname"
@@ -284,6 +290,17 @@ const { fields, dynamicSections } = contactFormConfig
     margin-inline-start: auto;
     width: fit-content;
   }
+
+  /* ── 9. Honeypot 隐藏字段（零布局影响） ── */
+  #contact-form .palo-hp-field {
+    position: absolute;
+    inset-inline-start: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
 </style>
 
 <script>
@@ -398,6 +415,7 @@ const { fields, dynamicSections } = contactFormConfig
       const identityRadio = identityFieldset?.querySelector<HTMLInputElement>('input[type="radio"]:checked')
       const topics = Array.from(form!.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked'))
         .map((cb) => cb.value)
+      const honeypotEl = form!.querySelector<HTMLInputElement>('input[name="website"]')
 
       return {
         name: nameEl?.value.trim() || '',
@@ -405,6 +423,7 @@ const { fields, dynamicSections } = contactFormConfig
         identity: identityRadio?.value || '',
         topics,
         message: msgEl?.value.trim() || '',
+        website: honeypotEl?.value || '',
       }
     }
 

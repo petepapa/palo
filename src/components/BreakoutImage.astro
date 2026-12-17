@@ -382,31 +382,31 @@ const containerInlineStyle = [
       var container = img.closest('.breakout-image-container');
       if (!container) continue;
 
-      // 核心防线：浏览器缓存命中 (304/强缓存) → img.complete 瞬时为 true
-      if (img.complete) {
-        img.setAttribute('data-loaded', 'true');
-        img.classList.remove('opacity-0');
-        container.setAttribute('data-loaded', 'true');
-        var w = img.naturalWidth;
-        var h = img.naturalHeight;
-        if (w && h) {
-          container.style.transition = 'aspect-ratio var(--animation-speed-slow) var(--cubic-bezier)';
-          container.style.aspectRatio = w + ' / ' + h;
-        }
-      } else {
-        // 慢速网络拉取：只用 addEventListener，不覆盖内联 onload
-        img.addEventListener('load', function() {
-          img.setAttribute('data-loaded', 'true');
-          img.classList.remove('opacity-0');
-          container.setAttribute('data-loaded', 'true');
-          var w = img.naturalWidth;
-          var h = img.naturalHeight;
+      (function(imgEl, containerEl) {
+        var markLoaded = function() {
+          imgEl.setAttribute('data-loaded', 'true');
+          imgEl.classList.remove('opacity-0');
+          containerEl.setAttribute('data-loaded', 'true');
+          var w = imgEl.naturalWidth;
+          var h = imgEl.naturalHeight;
           if (w && h) {
-            container.style.transition = 'aspect-ratio var(--animation-speed-slow) var(--cubic-bezier)';
-            container.style.aspectRatio = w + ' / ' + h;
+            containerEl.style.transition = 'aspect-ratio var(--animation-speed-slow) var(--cubic-bezier)';
+            containerEl.style.aspectRatio = w + ' / ' + h;
           }
-        });
-      }
+        };
+
+        // 核心防线：浏览器缓存命中 (304/强缓存) → img.complete 瞬时为 true
+        if (imgEl.complete) {
+          markLoaded();
+          return;
+        }
+
+        if (imgEl.dataset.paloBreakoutBound === 'true') return;
+        imgEl.dataset.paloBreakoutBound = 'true';
+
+        // 慢速网络拉取：只用 addEventListener，不覆盖内联 onload
+        imgEl.addEventListener('load', markLoaded, { once: true });
+      })(img, container);
     }
   };
 

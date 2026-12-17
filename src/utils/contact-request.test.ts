@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { MAX_CONTACT_BODY_BYTES, readContactRequest } from './contact-request.ts'
+import { isAllowedContactOrigin, MAX_CONTACT_BODY_BYTES, readContactRequest } from './contact-request.ts'
 
 test('contact request reader parses valid JSON', async () => {
   const request = new Request('http://localhost/api/send-email', {
@@ -32,4 +32,23 @@ test('contact request reader rejects bodies over the byte limit', async () => {
 
   assert.equal(result.ok, false)
   if (!result.ok) assert.equal(result.status, 413)
+})
+
+test('contact origin validator accepts same-origin and configured siteUrl and rejects foreign/missing origins', () => {
+  assert.equal(
+    isAllowedContactOrigin({ origin: 'https://palo.petepa.com', host: 'palo.petepa.com' }, 'https://palo.petepa.com/'),
+    true,
+  )
+  assert.equal(
+    isAllowedContactOrigin({ origin: 'http://localhost:4321', host: 'localhost:4321' }, 'https://palo.petepa.com/'),
+    true,
+  )
+  assert.equal(
+    isAllowedContactOrigin({ origin: 'https://evil.example', host: 'palo.petepa.com' }, 'https://palo.petepa.com/'),
+    false,
+  )
+  assert.equal(
+    isAllowedContactOrigin({ host: 'palo.petepa.com' }, 'https://palo.petepa.com/'),
+    false,
+  )
 })

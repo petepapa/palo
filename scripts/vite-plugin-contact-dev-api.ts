@@ -4,7 +4,7 @@ import path from 'node:path'
 import yaml from 'js-yaml'
 import type { Plugin } from 'vite'
 import { sendContactEmail, type ContactPayload } from '../src/utils/contact-email'
-import { MAX_CONTACT_BODY_BYTES } from '../src/utils/contact-request'
+import { isAllowedContactOrigin, MAX_CONTACT_BODY_BYTES } from '../src/utils/contact-request'
 
 const CONFIG_FILE = 'src/config.yaml'
 
@@ -67,6 +67,9 @@ export function paloContactDevApi(): Plugin {
 
         const payload = parsedPayload as ContactPayload
         const config = yaml.load(fs.readFileSync(configPath, 'utf-8')) as {
+          metadata?: {
+            siteUrl?: string
+          }
           contact?: {
             resendApiKey?: string
             receiveEmail?: string
@@ -74,6 +77,21 @@ export function paloContactDevApi(): Plugin {
             resendFromLocalPart?: string
             resendFromEmail?: string
           }
+        }
+        const firstHeader = (value: string | string[] | undefined) =>
+          Array.isArray(value) ? value[0] : value
+        const originAllowed = isAllowedContactOrigin(
+          {
+            origin: firstHeader(req.headers.origin),
+            referer: firstHeader(req.headers.referer),
+            host: firstHeader(req.headers.host),
+            forwardedHost: firstHeader(req.headers['x-forwarded-host']),
+          },
+          config.metadata?.siteUrl,
+        )
+        if (!originAllowed) {
+          respond(res, 403, { error: 'Forbidden origin.' })
+          return
         }
         const result = await sendContactEmail(payload, {
           apiKey: config.contact?.resendApiKey || process.env.RESEND_API_KEY,

@@ -6,6 +6,7 @@ export interface ContactPayload {
   identity?: unknown
   topics?: unknown
   message?: unknown
+  website?: unknown
 }
 
 export interface ContactEmailSettings {
@@ -58,6 +59,10 @@ export async function sendContactEmail(
   payload: ContactPayload,
   { apiKey, brandName, to, from, fromDomain, fromLocalPart }: ContactEmailSettings,
 ): Promise<ContactEmailResult> {
+  if (typeof payload.website === 'string' && payload.website.trim().length > 0) {
+    return { status: 200, body: { success: true } }
+  }
+
   const name = typeof payload.name === 'string' ? payload.name.trim() : ''
   const email = typeof payload.email === 'string' ? payload.email.trim() : ''
   const message = typeof payload.message === 'string' ? payload.message.trim() : ''

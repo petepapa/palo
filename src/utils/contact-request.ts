@@ -2,6 +2,56 @@ import type { ContactPayload } from './contact-email.ts'
 
 export const MAX_CONTACT_BODY_BYTES = 100_000
 
+export interface ContactOriginHeaders {
+  origin?: string | null
+  referer?: string | null
+  host?: string | null
+  forwardedHost?: string | null
+}
+
+function firstHeaderValue(value: string | null | undefined): string {
+  return typeof value === 'string' ? value.split(',')[0].trim() : ''
+}
+
+function parseOrigin(urlValue: string): string | null {
+  try {
+    const parsed = new URL(urlValue)
+    return parsed.origin === 'null' ? null : parsed.origin
+  } catch {
+    return null
+  }
+}
+
+export function isAllowedContactOrigin(
+  headers: ContactOriginHeaders,
+  configuredSiteUrl?: string,
+): boolean {
+  const allowedOrigins = new Set<string>()
+
+  const siteOrigin = configuredSiteUrl ? parseOrigin(configuredSiteUrl.trim()) : null
+  if (siteOrigin) allowedOrigins.add(siteOrigin)
+
+  const host = firstHeaderValue(headers.forwardedHost) || firstHeaderValue(headers.host)
+  if (host && !/[/?#@\s]/.test(host)) {
+    allowedOrigins.add(`https://${host}`)
+    allowedOrigins.add(`http://${host}`)
+  }
+
+  const originHeader = firstHeaderValue(headers.origin)
+  if (originHeader) {
+    const requestOrigin = parseOrigin(originHeader)
+    return requestOrigin !== null && allowedOrigins.has(requestOrigin)
+  }
+
+  const refererHeader = firstHeaderValue(headers.referer)
+  if (refererHeader) {
+    const refererOrigin = parseOrigin(refererHeader)
+    return refererOrigin !== null && allowedOrigins.has(refererOrigin)
+  }
+
+  return host === ''
+}
+
 export type ContactRequestResult =
   | { ok: true; payload: ContactPayload }
   | { ok: false; status: 400 | 413; body: { error: string } }

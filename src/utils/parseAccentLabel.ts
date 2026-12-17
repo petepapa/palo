@@ -72,6 +72,15 @@ function parseAccentParts(text: string): LabelSegment[] {
   return parts
 }
 
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
 /**
  * 将解析后的 segments 渲染为单个 HTML 字符串，
  * 避免 Astro 模板中元素间空白节点产生多余空格。
@@ -80,7 +89,7 @@ function parseAccentParts(text: string): LabelSegment[] {
  */
 export function renderAccentLabel(label: string): string {
   const wrapWithClass = (text: string, className: string) => {
-    const safeText = text.replace(/ $/, '&nbsp;')
+    const safeText = escapeHtml(text).replace(/ $/, '&nbsp;')
     return `<span class="${className}">${safeText}</span>`
   }
 

@@ -111,7 +111,16 @@ console.log('[Build Config] ==========================================\n')
 
 // https://astro.build/config
 const integrations = [icon({ include: { ph: ['*'], 'fa6-brands': ['*'] } }), mdx()]
-if (siteUrl) integrations.push(sitemap())
+if (siteUrl) {
+  integrations.push(
+    sitemap({
+      filter: (page) => {
+        const pathname = new URL(page).pathname.replace(/\/+$/, '') || '/'
+        return pathname !== '/thank-you' && pathname !== '/404'
+      },
+    }),
+  )
+}
 
 export default defineConfig({
   output: 'static',

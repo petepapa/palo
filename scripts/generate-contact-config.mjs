@@ -16,6 +16,10 @@ const site = config && typeof config === 'object' && !Array.isArray(config)
   && config.site && typeof config.site === 'object' && !Array.isArray(config.site)
   ? config.site
   : {}
+const metadata = config && typeof config === 'object' && !Array.isArray(config)
+  && config.metadata && typeof config.metadata === 'object' && !Array.isArray(config.metadata)
+  ? config.metadata
+  : {}
 
 function stringSetting(value) {
   return typeof value === 'string' ? value.trim() : ''
@@ -24,6 +28,7 @@ function stringSetting(value) {
 // Deliberately exclude resendApiKey: production secrets stay in platform env vars.
 const contactDeliveryConfig = {
   brandName: stringSetting(site.name),
+  siteUrl: stringSetting(metadata.siteUrl),
   to: stringSetting(contact.receiveEmail),
   fromDomain: stringSetting(contact.resendDomain),
   fromLocalPart: stringSetting(contact.resendFromLocalPart),

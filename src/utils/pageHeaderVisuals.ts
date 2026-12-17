@@ -1,10 +1,11 @@
-import { getPublicImageUrl, resolveContentImage } from './contentImages'
+import type { ImageMetadata } from 'astro'
+import { getPublicImageUrl, isImageMetadata, resolveContentImage } from './contentImages'
 
 export type TopNavigationTheme = '' | 'dark' | 'light'
 
 interface PageHeaderVisualOptions {
   backgroundColor?: string
-  backgroundImage?: string
+  backgroundImage?: string | ImageMetadata
   contentColor?: string
   topNavigationTheme?: string
 }
@@ -26,7 +27,11 @@ export const normalizePublicAssetUrl = (value = ''): string => {
 }
 
 /** Resolve public, @assets, or other supported image paths to a URL for CSS backgrounds. */
-export const resolveVisualImageUrl = (value = ''): string => {
+export const resolveVisualImageUrl = (value: string | ImageMetadata = ''): string => {
+  if (isImageMetadata(value)) {
+    return value.src
+  }
+
   const trimmedValue = String(value).trim()
   if (!trimmedValue) return ''
 
@@ -34,7 +39,8 @@ export const resolveVisualImageUrl = (value = ''): string => {
   return getPublicImageUrl(resolved) ?? normalizePublicAssetUrl(trimmedValue)
 }
 
-const cssUrl = (value: string): string => `url("${resolveVisualImageUrl(value).replace(/"/g, '\\"')}")`
+const cssUrl = (value: string | ImageMetadata): string =>
+  `url("${resolveVisualImageUrl(value).replace(/"/g, '\\"')}")`
 
 export const resolveTopNavigationTheme = (value = ''): TopNavigationTheme => {
   const normalizedValue = String(value).trim()

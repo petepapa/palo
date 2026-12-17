@@ -21,6 +21,8 @@ type DividerPlacement = '' | 'top' | 'bottom' | 'both' | 'none'
 
 type CoverImagePosition = 'top' | 'head' | 'bottom' | 'none'
 
+type HeadingLevel = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
+
 type Props = {
   class?: string
   coverImage?: ImageMetadata | string
@@ -235,7 +237,7 @@ const coverImageBgStyle = `background-color: ${bgColor} !important;`
 
   <div class="py-10">
     <div class="space-content container">
-      <Heading level={headingLevel}>{title}</Heading>
+      <Heading level="h1" size={headingLevel as HeadingLevel}>{title}</Heading>
       {sanitizedSubtitle && <p class={descClass} class:list={['mt-4']} set:html={sanitizedSubtitle} />}
       
       <div class="post-header__meta">

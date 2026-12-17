@@ -47,6 +47,10 @@ interface Props {
    * Top navigation theme when scrolled to top on hero/page-header pages.
    */
   topNavigationTheme?: '' | 'dark' | 'light'
+  /**
+   * Whether to instruct search engines not to index this page.
+   */
+  noindex?: boolean
 }
 
 const {
@@ -56,6 +60,7 @@ const {
   author = themeConfig.metadata.author ?? '',
   type = 'website',
   useTitleTemplate = true,
+  noindex = false,
 } = Astro.props
 
 const isHomePage = Astro.url.pathname === '/'
@@ -1651,6 +1656,7 @@ ${bodyLineHeights}
       titleDefault={themeConfig.metadata.title}
       description={description}
       canonical={canonicalUrl}
+      noindex={noindex}
       openGraph={{
         basic: {
           title: title,

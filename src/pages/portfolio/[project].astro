@@ -4,7 +4,6 @@ import PostHeader from '@components/PostHeader.astro'
 import SocialShares from '@components/SocialShares.astro'
 import { Heading } from 'accessible-astro-components'
 import { getCollection, getEntry } from 'astro:content'
-import { ensureTrailingSlash } from '@utils/trailingSlash'
 import { getProjectTypeDefaultImage } from '@utils/projectImages'
 import { 
   resolveCollectionCoverImage, 
@@ -139,7 +138,7 @@ const authorInfo = typeof author === 'object'
 const authorImageResolved = resolveAuthorImageResolved(authorInfo.image, projectId, 'projects')
 ---
 
-<DefaultLayout title={title} description={description} url={ensureTrailingSlash(`/portfolio/${projectId}`)} image={coverImage}>
+<DefaultLayout title={title} description={description} image={coverImage} type="article" author={authorInfo.name}>
   <PostHeader
     title={title}
     subtitle={description}
