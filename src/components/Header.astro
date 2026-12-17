@@ -265,7 +265,7 @@ const resolvedTopNavigationTheme =
 
   <Navigation />
   {
-    site.launcher && <LauncherConfig />
+    site.launcher && site.launcher !== 'off' && <LauncherConfig />
   }
 </header>
 

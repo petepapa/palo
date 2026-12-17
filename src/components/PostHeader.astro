@@ -1,7 +1,7 @@
 ---
 import ContentImage from '@components/ContentImage.astro'
 import type { ImageMetadata } from 'astro'
-import { Avatar, Breadcrumbs, BreadcrumbsItem, Button, Heading } from 'accessible-astro-components'
+import { Avatar, Breadcrumbs, BreadcrumbsItem, Heading, Link } from 'accessible-astro-components'
 import { Icon } from 'astro-icon/components'
 import sanitizeHtml from 'sanitize-html'
 import { ensureTrailingSlash } from '@utils/trailingSlash'
@@ -183,7 +183,7 @@ const coverImageBgStyle = `background-color: ${bgColor} !important;`
 >
   {isCoverImageTop && (
     <div class="post-header__image" style={coverImageBgStyle}>
-      <ContentImage src={finalImage} alt="" width={1600} height={900} class={coverImageClass} loading="eager" decoding="async" fetchPriority="high" fadeIn={true} bgColor={bgColor} loadedBgColor={loadedBgColor} />
+      <ContentImage src={finalImage} alt="" width={1600} height={900} sizes="100vw" class={coverImageClass} loading="eager" decoding="async" fetchPriority="high" fadeIn={true} bgColor={bgColor} loadedBgColor={loadedBgColor} />
     </div>
   )}
 
@@ -229,7 +229,7 @@ const coverImageBgStyle = `background-color: ${bgColor} !important;`
 
   {isCoverImageHead && (
     <div class="post-header__image post-header__image--head" style={coverImageBgStyle}>
-      <ContentImage src={finalImage} alt="" width={1600} height={900} class={coverImageClass} loading="eager" decoding="async" fetchPriority="high" fadeIn={true} bgColor={bgColor} loadedBgColor={loadedBgColor} />
+      <ContentImage src={finalImage} alt="" width={1600} height={900} sizes="100vw" class={coverImageClass} loading="eager" decoding="async" fetchPriority="high" fadeIn={true} bgColor={bgColor} loadedBgColor={loadedBgColor} />
     </div>
   )}
 
@@ -245,7 +245,7 @@ const coverImageBgStyle = `background-color: ${bgColor} !important;`
           {author?.name && authorImageResolved && (
             <div class="avatar shape-round type-default">
               <div class="image">
-                <ContentImage src={authorImageResolved} alt={author.name} width={80} height={80} loading="eager" decoding="async" />
+                <ContentImage src={authorImageResolved} alt={author.name} width={80} height={80} sizes="80px" loading="eager" decoding="async" />
               </div>
               <div class="content">
                 <p class="title">{author.name}</p>
@@ -261,14 +261,14 @@ const coverImageBgStyle = `background-color: ${bgColor} !important;`
           <div class="post-header__actions">
             <div class="post-header__links">
               {source && (
-                <a href={source} target="_blank" rel="noopener noreferrer">
-                  <Button>Source</Button>
-                </a>
+                <Link href={source} isButton isExternal hideIcon>
+                  Source
+                </Link>
               )}
               {liveDemo && (
-                <a href={liveDemo} target="_blank" rel="noopener noreferrer">
-                  <Button>Live Demo</Button>
-                </a>
+                <Link href={liveDemo} isButton isExternal hideIcon>
+                  Live Demo
+                </Link>
               )}
             </div>
           </div>
@@ -279,7 +279,7 @@ const coverImageBgStyle = `background-color: ${bgColor} !important;`
 
   {isCoverImageBottom && (
     <div class="post-header__image post-header__image--bottom" style={coverImageBgStyle}>
-      <ContentImage src={finalImage} alt="" width={1600} height={900} class={coverImageClass} loading="eager" decoding="async" fetchPriority="high" fadeIn={true} bgColor={bgColor} loadedBgColor={loadedBgColor} />
+      <ContentImage src={finalImage} alt="" width={1600} height={900} sizes="100vw" class={coverImageClass} loading="eager" decoding="async" fetchPriority="high" fadeIn={true} bgColor={bgColor} loadedBgColor={loadedBgColor} />
     </div>
   )}
 </section>

@@ -107,7 +107,7 @@ const mediaBgStyle = `background-color: ${bgColor}; ${imageRatioStyle}`
     style={`--card-gap: ${gapBase}; --card-gap-md: ${gapMdValue}`}
   >
     <div class="post-card__media" style={`${mediaBgStyle}; --post-card-radius: ${cardRadius}`}>
-      <ContentImage src={image} alt={imageAlt} width={800} height={500} class="post-card__image" fadeIn={true} bgColor={bgColor} loadedBgColor={loadedBgColor || undefined} />
+      <ContentImage src={image} alt={imageAlt} width={800} height={500} sizes="(min-width: 768px) 50vw, 100vw" class="post-card__image" fadeIn={true} bgColor={bgColor} loadedBgColor={loadedBgColor || undefined} />
     </div>
     <div class="post-card__content space-content flex flex-col justify-center">
       <HeadingTag class="post-card__title">{title}</HeadingTag>

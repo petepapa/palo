@@ -12,6 +12,7 @@ import themeConfig from '@config'
 import { navigationItems, socialConfig } from '../navigation'
 import type { SocialItem } from '../types/config'
 import { getQrCodeBaseId, getQrCodeModalId } from '@utils/qrcodeId'
+import { ensureTrailingSlash } from '@utils/trailingSlash'
 
 /**
  * Launcher preferences for accessibility and theme.
@@ -53,7 +54,7 @@ const launcherBlogItems = (await getCollection('posts'))
   .slice(0, maxLauncherBlogPosts)
   .map((post) => ({
     label: post.data.title,
-    href: `/blog/${post.id}`,
+    href: ensureTrailingSlash(`/blog/${post.id}`),
   }))
 
 /**
@@ -63,11 +64,20 @@ const launcherBlogItems = (await getCollection('posts'))
  */
 const launcherProjectItems = (await getCollection('projects'))
   .filter((project) => !project.data.draft)
-  .map((project) => ({
-    label: project.data.title,
-    href: `/portfolio/${project.id}`,
-    keywords: [project.data.author, ...project.data.tags],
-  }))
+  .map((project) => {
+    const authorName =
+      typeof project.data.author === 'string'
+        ? project.data.author
+        : project.data.author?.name ?? ''
+    return {
+      label: project.data.title,
+      href: ensureTrailingSlash(`/portfolio/${project.id}`),
+      keywords: [authorName, ...project.data.tags].filter(Boolean),
+    }
+  })
+
+const normalizeLauncherHref = (href: string, external?: boolean) =>
+  !external && href.startsWith('/') ? ensureTrailingSlash(href) : href
 
 /**
  * Navigation items for the launcher, built from the site-config navigation items.
@@ -83,7 +93,7 @@ const launcherNavigationItems = navigationItems.flatMap((item: any) => {
   if (item.type === 'dropdown') {
     return item.items.map((subItem: any) => ({
       label: subItem.label,
-      href: subItem.href,
+      href: normalizeLauncherHref(subItem.href, subItem.external),
       external: subItem.external ?? false,
     }))
   }
@@ -92,7 +102,7 @@ const launcherNavigationItems = navigationItems.flatMap((item: any) => {
     return [
       {
         label: item.label,
-        href: item.href,
+        href: normalizeLauncherHref(item.href, item.external),
         external: item.external ?? false,
       },
     ]

@@ -360,98 +360,82 @@ const containerInlineStyle = [
   <div class:list={['absolute inset-0 shadow-inner pointer-events-none']}></div>
 </div>
 
-<!-- is:inline → 脚本内联于 HTML 流中，首帧即刻执行，不受外部 JS 阻塞 -->
-<script is:inline>
-  // ── 视口宽度精确测量：修正 100vw 包含滚动条导致的对齐偏差 ──
-  var updateBreakoutViewportWidth = function() {
-    var vw = document.documentElement.clientWidth;
-    document.documentElement.style.setProperty('--viewport-width', vw + 'px');
-  };
-
-  // 首帧立即执行，避免 FOUC
-  updateBreakoutViewportWidth();
-  window.addEventListener('resize', updateBreakoutViewportWidth);
-
-  // ── BreakoutImage DOM 状态机：public/ 路径 304 缓存吞 onload 的终极防御 ──
-  var enforceBreakoutStatus = function() {
-    var imgs = document.querySelectorAll('.breakout-image-container .progressive-img-inner, .breakout-image-container img');
-    for (var i = 0; i < imgs.length; i++) {
-      var img = imgs[i];
-      if (!(img instanceof HTMLImageElement)) continue;
-
-      var container = img.closest('.breakout-image-container');
-      if (!container) continue;
-
-      (function(imgEl, containerEl) {
-        var markLoaded = function() {
-          imgEl.setAttribute('data-loaded', 'true');
-          imgEl.classList.remove('opacity-0');
-          containerEl.setAttribute('data-loaded', 'true');
-          var w = imgEl.naturalWidth;
-          var h = imgEl.naturalHeight;
-          if (w && h) {
-            containerEl.style.transition = 'aspect-ratio var(--animation-speed-slow) var(--cubic-bezier)';
-            containerEl.style.aspectRatio = w + ' / ' + h;
-          }
-        };
-
-        // 核心防线：浏览器缓存命中 (304/强缓存) → img.complete 瞬时为 true
-        if (imgEl.complete) {
-          markLoaded();
-          return;
-        }
-
-        if (imgEl.dataset.paloBreakoutBound === 'true') return;
-        imgEl.dataset.paloBreakoutBound = 'true';
-
-        // 慢速网络拉取：只用 addEventListener，不覆盖内联 onload
-        imgEl.addEventListener('load', markLoaded, { once: true });
-      })(img, container);
-    }
-  };
-
-  // 全生命周期绑定：首屏、SPA 导航、View Transitions 交换，无一遗漏
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', enforceBreakoutStatus);
-    document.addEventListener('DOMContentLoaded', updateBreakoutViewportWidth);
-  } else {
-    enforceBreakoutStatus();
-    updateBreakoutViewportWidth();
+<script>
+  const updateBreakoutViewportWidth = () => {
+    const vw = document.documentElement.clientWidth
+    document.documentElement.style.setProperty('--viewport-width', `${vw}px`)
   }
-  document.addEventListener('astro:page-load', enforceBreakoutStatus);
-  document.addEventListener('astro:page-load', updateBreakoutViewportWidth);
-  document.addEventListener('astro:after-swap', enforceBreakoutStatus);
-  document.addEventListener('astro:after-swap', updateBreakoutViewportWidth);
-</script>
 
-{import.meta.env.DEV && (
-  <script is:inline>
-    // DEV 专属：Astro / Vite HMR 热更新后 DOM 节点替换，防止 opacity: 0 假死
-    var breakoutObserver = new MutationObserver(function(mutations) {
-      mutations.forEach(function(mutation) {
-        mutation.addedNodes.forEach(function(node) {
-          if (!(node instanceof HTMLElement) || !node.querySelectorAll) return;
-          var hmrImgs = node.querySelectorAll('.progressive-img-inner, img');
-          for (var i = 0; i < hmrImgs.length; i++) {
-            (function(img) {
-              var container = img.closest('.breakout-image-container');
-              if (!container) return;
-              if (img.complete) {
-                img.setAttribute('data-loaded', 'true');
-                img.classList.remove('opacity-0');
-                container.setAttribute('data-loaded', 'true');
-              } else {
-                img.addEventListener('load', function() {
-                  img.setAttribute('data-loaded', 'true');
-                  img.classList.remove('opacity-0');
-                  container.setAttribute('data-loaded', 'true');
-                });
-              }
-            })(hmrImgs[i]);
-          }
-        });
-      });
-    });
-    breakoutObserver.observe(document.body, { childList: true, subtree: true });
-  </script>
-)}
+  const markBreakoutLoaded = (imgEl: HTMLImageElement, containerEl: HTMLElement | null) => {
+    imgEl.setAttribute('data-loaded', 'true')
+    imgEl.classList.remove('opacity-0')
+    if (!containerEl) return
+
+    containerEl.setAttribute('data-loaded', 'true')
+    const w = imgEl.naturalWidth
+    const h = imgEl.naturalHeight
+    if (w && h) {
+      containerEl.style.transition = 'aspect-ratio var(--animation-speed-slow) var(--cubic-bezier)'
+      containerEl.style.aspectRatio = `${w} / ${h}`
+    }
+  }
+
+  const bindBreakoutImage = (imgEl: HTMLImageElement) => {
+    const containerEl = imgEl.closest<HTMLElement>('.breakout-image-container')
+    if (!containerEl) return
+
+    if (imgEl.complete) {
+      markBreakoutLoaded(imgEl, containerEl)
+      return
+    }
+
+    if (imgEl.dataset.paloBreakoutBound === 'true') return
+    imgEl.dataset.paloBreakoutBound = 'true'
+    imgEl.addEventListener('load', () => markBreakoutLoaded(imgEl, containerEl), { once: true })
+  }
+
+  const enforceBreakoutStatus = () => {
+    document
+      .querySelectorAll<HTMLImageElement>(
+        '.breakout-image-container .progressive-img-inner, .breakout-image-container img',
+      )
+      .forEach(bindBreakoutImage)
+  }
+
+  const runBreakoutInit = () => {
+    updateBreakoutViewportWidth()
+    enforceBreakoutStatus()
+  }
+
+  const win = window as Window & { __paloBreakoutImagesBound?: boolean }
+  if (!win.__paloBreakoutImagesBound) {
+    win.__paloBreakoutImagesBound = true
+
+    window.addEventListener('resize', updateBreakoutViewportWidth, { passive: true })
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', runBreakoutInit, { once: true })
+    }
+    document.addEventListener('astro:page-load', runBreakoutInit)
+    document.addEventListener('astro:after-swap', runBreakoutInit)
+
+    if (import.meta.env.DEV && document.body) {
+      const breakoutObserver = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+          mutation.addedNodes.forEach((node) => {
+            if (!(node instanceof HTMLElement)) return
+            node
+              .querySelectorAll<HTMLImageElement>('.progressive-img-inner, img')
+              .forEach(bindBreakoutImage)
+          })
+        })
+      })
+      breakoutObserver.observe(document.body, { childList: true, subtree: true })
+    }
+  }
+
+  if (document.readyState !== 'loading') {
+    runBreakoutInit()
+  } else {
+    updateBreakoutViewportWidth()
+  }
+</script>

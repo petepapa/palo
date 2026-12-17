@@ -2173,45 +2173,55 @@ ${bodyLineHeights}
       </noscript>
 
       <script is:inline>
-        const initMarkdownImagesFadeIn = () => {
-          const containers = document.querySelectorAll('.prose, .markdown-content, article');
-          containers.forEach(container => {
-            container.querySelectorAll('img').forEach(img => {
-              // 排除已经被 ContentImage 组件处理好的图片，避免双重淡入冲突
-              if (img.classList.contains('progressive-img-inner')) return;
+        ;(function () {
+          if (window.__paloMarkdownImgFadeBound) return;
+          window.__paloMarkdownImgFadeBound = true;
 
-              const triggerFadeIn = () => {
-                if ('decode' in img) {
-                  img.decode()
-                    .then(() => img.classList.add('is-markdown-loaded'))
-                    .catch(() => img.classList.add('is-markdown-loaded'));
-                } else {
-                  img.classList.add('is-markdown-loaded');
+          const initMarkdownImagesFadeIn = () => {
+            const containers = document.querySelectorAll('.prose, .markdown-content, article');
+            containers.forEach(container => {
+              container.querySelectorAll('img').forEach(img => {
+                // 排除已经被 ContentImage 组件处理好的图片，避免双重淡入冲突
+                if (img.classList.contains('progressive-img-inner')) return;
+
+                const triggerFadeIn = () => {
+                  if ('decode' in img) {
+                    img.decode()
+                      .then(() => img.classList.add('is-markdown-loaded'))
+                      .catch(() => img.classList.add('is-markdown-loaded'));
+                  } else {
+                    img.classList.add('is-markdown-loaded');
+                  }
+                };
+
+                if (img.complete) {
+                  triggerFadeIn();
+                } else if (img.dataset.paloFadeBound !== 'true') {
+                  img.dataset.paloFadeBound = 'true';
+                  img.addEventListener('load', triggerFadeIn, { once: true });
+                  img.addEventListener('error', triggerFadeIn, { once: true });
                 }
-              };
-
-              if (img.complete) {
-                triggerFadeIn();
-              } else {
-                img.addEventListener('load', triggerFadeIn);
-                img.addEventListener('error', triggerFadeIn);
-              }
+              });
             });
-          });
-        };
+          };
 
-        if (document.readyState === 'loading') {
-          document.addEventListener('DOMContentLoaded', initMarkdownImagesFadeIn);
-        } else {
-          initMarkdownImagesFadeIn();
-        }
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initMarkdownImagesFadeIn, { once: true });
+          } else {
+            initMarkdownImagesFadeIn();
+          }
 
-        document.addEventListener('astro:page-load', initMarkdownImagesFadeIn);
+          document.addEventListener('astro:page-load', initMarkdownImagesFadeIn);
+        })();
       </script>
     </main>
     <Footer />
     <script is:inline>
-      const paloInitCodeBlocks = () => {
+      ;(function () {
+        if (window.__paloCodeBlocksBound) return
+        window.__paloCodeBlocksBound = true
+
+        const paloInitCodeBlocks = () => {
         const copyIcon = `
           <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
@@ -2312,12 +2322,17 @@ ${bodyLineHeights}
         })
       }
 
-      document.addEventListener('astro:page-load', paloInitCodeBlocks)
-      document.addEventListener('astro:after-swap', paloInitCodeBlocks)
-      paloInitCodeBlocks()
+        document.addEventListener('astro:page-load', paloInitCodeBlocks)
+        document.addEventListener('astro:after-swap', paloInitCodeBlocks)
+        paloInitCodeBlocks()
+      })()
     </script>
     <script is:inline>
-      const paloInitAccordionFallback = () => {
+      ;(function () {
+        if (window.__paloAccordionBound) return
+        window.__paloAccordionBound = true
+
+        const paloInitAccordionFallback = () => {
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
         document.querySelectorAll('.accordion details.wrapper').forEach((wrapper) => {
@@ -2465,12 +2480,17 @@ ${bodyLineHeights}
         })
       }
 
-      document.addEventListener('astro:page-load', paloInitAccordionFallback)
-      document.addEventListener('astro:after-swap', paloInitAccordionFallback)
-      paloInitAccordionFallback()
+        document.addEventListener('astro:page-load', paloInitAccordionFallback)
+        document.addEventListener('astro:after-swap', paloInitAccordionFallback)
+        paloInitAccordionFallback()
+      })()
     </script>
     <script is:inline>
-      function paloInitFloatingFormLabels() {
+      ;(function () {
+        if (window.__paloFloatingLabelsBound) return
+        window.__paloFloatingLabelsBound = true
+
+        function paloInitFloatingFormLabels() {
         const groups = document.querySelectorAll('.input-group, .textarea-group')
         if (!groups.length) return
 
@@ -2497,9 +2517,10 @@ ${bodyLineHeights}
         })
       }
 
-      document.addEventListener('astro:page-load', paloInitFloatingFormLabels)
-      document.addEventListener('astro:after-swap', paloInitFloatingFormLabels)
-      paloInitFloatingFormLabels()
+        document.addEventListener('astro:page-load', paloInitFloatingFormLabels)
+        document.addEventListener('astro:after-swap', paloInitFloatingFormLabels)
+        paloInitFloatingFormLabels()
+      })()
     </script>
     <script is:inline>
       /**
@@ -2688,16 +2709,20 @@ ${bodyLineHeights}
       })()
     </script>
     <script is:inline>
-      /**
-       * Modal + Launcher 淡入淡出动画
-       * 使用 capture 阶段拦截全部关闭路径（关闭按钮、遮罩、快捷键），
-       * 先播放 .closing 动画再真正 close。
-       * Escape 由 capture 阶段 keydown 统一处理（见下方）。
-       * Safari 兼容：capture 事件、keydown、keyframes—均广泛支持。
-       */
+      ;(function () {
+        if (window.__paloDialogAnimBound) return
+        window.__paloDialogAnimBound = true
 
-      // 通用 dialog 动画初始化（Modal + Launcher 共用）
-      function paloInitDialogAnimation(selector, closeBtnSelector, boundFlag) {
+        /**
+         * Modal + Launcher 淡入淡出动画
+         * 使用 capture 阶段拦截全部关闭路径（关闭按钮、遮罩、快捷键），
+         * 先播放 .closing 动画再真正 close。
+         * Escape 由 capture 阶段 keydown 统一处理（见下方）。
+         * Safari 兼容：capture 事件、keydown、keyframes—均广泛支持。
+         */
+
+        // 通用 dialog 动画初始化（Modal + Launcher 共用）
+        function paloInitDialogAnimation(selector, closeBtnSelector, boundFlag) {
         const dialogs = document.querySelectorAll(selector)
         if (!dialogs.length) return
 
@@ -2900,6 +2925,7 @@ ${bodyLineHeights}
         const openModal = document.querySelector('.qrcode-modal[open]')
         if (openModal) openModal.close()
       }
+      window.paloCloseQrCodeModal = paloCloseQrCodeModal
 
       document.addEventListener('astro:page-load', paloInitQrCodeTriggers)
       document.addEventListener('astro:after-swap', paloInitQrCodeTriggers)
@@ -2935,6 +2961,7 @@ ${bodyLineHeights}
         },
         { capture: true },
       )
+      })()
     </script>
     <style lang="scss" is:global>
       @use 'scss/base/mixins' as *;
@@ -3143,14 +3170,18 @@ ${bodyLineHeights}
         })
       }
 
+      let elasticListenersBound = false
       const initElasticSidebarScroll = () => {
         const sidebars = document.querySelectorAll(ELASTIC_SIDEBAR_SELECTORS.join(','))
         if (sidebars.length === 0) return
 
         updateSidebarStuckState()
 
-        window.addEventListener('scroll', scheduleElasticUpdate, { passive: true })
-        window.addEventListener('resize', scheduleElasticUpdate, { passive: true })
+        if (!elasticListenersBound) {
+          elasticListenersBound = true
+          window.addEventListener('scroll', scheduleElasticUpdate, { passive: true })
+          window.addEventListener('resize', scheduleElasticUpdate, { passive: true })
+        }
       }
 
       document.addEventListener('astro:page-load', initElasticSidebarScroll)
@@ -3163,6 +3194,9 @@ ${bodyLineHeights}
     {enableCustomCursor && (
       <script is:inline>
         (function () {
+          if (window.__paloCustomCursorBound) return
+          window.__paloCustomCursorBound = true
+
           var targetX = window.innerWidth / 2
           var targetY = window.innerHeight / 2
           var currentX = targetX
@@ -3261,6 +3295,12 @@ ${bodyLineHeights}
             }
           }
 
+          function persistPointerPosition() {
+            if (hasLastPointerPosition) {
+              savePointerPosition(targetX, targetY)
+            }
+          }
+
           function restorePointerPosition() {
             try {
               var raw = window.sessionStorage.getItem(CURSOR_POSITION_STORAGE_KEY)
@@ -3281,7 +3321,6 @@ ${bodyLineHeights}
             targetX = e.clientX
             targetY = e.clientY
             hasLastPointerPosition = true
-            savePointerPosition(targetX, targetY)
 
             if (!isInsideViewport(targetX, targetY)) {
               hideCursor()
@@ -3364,8 +3403,11 @@ ${bodyLineHeights}
           document.addEventListener('visibilitychange', function () {
             if (document.visibilityState === 'visible') {
               init()
+            } else {
+              persistPointerPosition()
             }
           })
+          window.addEventListener('pagehide', persistPointerPosition)
 
           // 只在 Safari 中监听 visualViewport 变化（pinch-zoom 补偿）
           if (isSafari && window.visualViewport) {
@@ -3376,7 +3418,10 @@ ${bodyLineHeights}
           init()
           document.addEventListener('astro:page-load', init)
           document.addEventListener('astro:after-swap', init)
-          document.addEventListener('astro:before-swap', hideCursor)
+          document.addEventListener('astro:before-swap', function () {
+            persistPointerPosition()
+            hideCursor()
+          })
         })()
       </script>
     )}

@@ -65,7 +65,7 @@ function slotClass(base: string, variant: 'light' | 'dark', hasOther: boolean): 
 }
 ---
 
-<Link href="/" class="flex items-center gap-2 logo-link">
+<Link href="/" class="flex items-center gap-2 logo-link" ariaLabel={hasAnyLogo ? `${siteName} - Home` : undefined}>
   {
     hasAnyLogo ? (
       <>
@@ -74,13 +74,14 @@ function slotClass(base: string, variant: 'light' | 'dark', hasOther: boolean): 
           <div
             class={slotClass('logo-svg', 'light', hasDark)}
             style={logoStyle}
+            aria-hidden="true"
             set:html={lightSvgContent}
           />
         ) : lightIsRaster ? (
           <img
             class={slotClass('logo-raster', 'light', hasDark)}
             src={lightAssetUrl}
-            alt={siteName}
+            alt=""
             loading="eager"
             decoding="async"
             style={logoStyle}
@@ -92,13 +93,14 @@ function slotClass(base: string, variant: 'light' | 'dark', hasOther: boolean): 
           <div
             class={slotClass('logo-svg', 'dark', hasLight)}
             style={logoStyle}
+            aria-hidden="true"
             set:html={darkSvgContent}
           />
         ) : darkIsRaster ? (
           <img
             class={slotClass('logo-raster', 'dark', hasLight)}
             src={darkAssetUrl}
-            alt={siteName}
+            alt=""
             loading="eager"
             decoding="async"
             style={logoStyle}

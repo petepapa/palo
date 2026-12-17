@@ -55,7 +55,7 @@ const mediaBgStyle = `background-color: ${bgColor};`
   aria-label={`View project: ${project.data.title}`}
 >
   <span class="project-card__media" aria-hidden="true" style={`${mediaBgStyle} aspect-ratio: var(--project-card-aspect-ratio, 8 / 5);`}>
-    <ContentImage src={image} alt="" width={1200} height={900} class="project-card__image" fadeIn={true} bgColor={bgColor} loadedBgColor={loadedBgColor || undefined} />
+    <ContentImage src={image} alt="" width={1200} height={900} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" class="project-card__image" fadeIn={true} bgColor={bgColor} loadedBgColor={loadedBgColor || undefined} />
   </span>
   <span class="project-card__content">
     <HeadingTag class:list={['project-card__title', layout === 'standard' && 'break-all']}>{project.data.title}</HeadingTag>
