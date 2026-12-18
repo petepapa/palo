@@ -338,15 +338,18 @@ const sanitizedSubtitle: string = subtitle
       object-position: center;
     }
 
-    .palo-page-header__background-image {
+    .palo-page-header__background-media :global(.palo-page-header__background-image) {
       position: absolute;
       inset: 0;
       z-index: 0;
+      display: block;
       width: 100%;
       height: 100%;
+      object-fit: cover;
+      object-position: center;
     }
 
-    .palo-page-header__background-image :global(.progressive-img-inner) {
+    .palo-page-header__background-media :global(.palo-page-header__background-image .progressive-img-inner) {
       width: 100%;
       height: 100%;
       object-fit: cover;

@@ -259,7 +259,7 @@ const sectionStyle = {
       z-index: 1;
     }
 
-    .creative-section.has-fixed-background .bg-image-layer {
+    .creative-section.has-fixed-background :global(.bg-image-layer) {
       display: block;
     }
 
@@ -274,15 +274,18 @@ const sectionStyle = {
     }
 
     /* 背景图垫底层：视频加载前作为占位 / Background image fallback: placeholder while video loads */
-    .bg-image-layer {
+    .media-container :global(.bg-image-layer) {
       position: absolute;
       inset: 0;
       z-index: 0;
+      display: block;
       width: 100%;
       height: 100%;
+      object-fit: cover;
+      object-position: center;
     }
 
-    .bg-image-layer :global(.progressive-img-inner) {
+    .media-container :global(.bg-image-layer .progressive-img-inner) {
       width: 100%;
       height: 100%;
       object-fit: cover;
