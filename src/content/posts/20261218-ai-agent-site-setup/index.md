@@ -21,7 +21,7 @@ toc: true
 views: 0
 ---
 
-### One-Prompt Quick Start / 一句话快速开始
+### One-Prompt Quick Start
 
 Most themes hand you a wall of config options and ask you to figure out colors, font pairings, and layout proportions on your own. Palo flips that around: its visual design system lives in `src/config.yaml`, and the repository ships with an AI onboarding guide (`AGENTS.md`) plus automated font and contrast tools so **your own AI agent can design and configure your site through a short conversation**.
 
@@ -41,7 +41,7 @@ Read AGENTS.md and interview me to customize this Palo template into my own webs
 
 ---
 
-### How the 3-Round Interview Works / 3 轮对话出站流程
+### How the 3-Round Interview Works
 
 Instead of dumping 50 raw YAML keys at you, your AI runs a focused **3-round progressive interview** (2–3 natural questions per round):
 
@@ -65,7 +65,7 @@ Once the base site is generated, start `npm run dev` and iterate in plain langua
 
 ---
 
-### Works with Your Favorite AI Agent / 兼容主流智能体与网页 AI
+### Works with Your Favorite AI Agent
 
 Palo uses `AGENTS.md` as the single source of truth, with lightweight entry points for different tools:
 
@@ -82,7 +82,7 @@ Palo 以 `AGENTS.md` 作为统一规范入口，同时兼容各种本地编程�
 
 ---
 
-### What the AI Configures Automatically / AI 会帮你配置哪些内容
+### What the AI Configures Automatically
 
 1. **A Single All-Purpose Google Font (`branding.font`)**  
    Palo uses one cohesive font family across headings and body text, building hierarchy through `weights.body`, `weights.accent`, `weights.heading`, and fluid `typography` scales. No preset font library is forced—your AI picks a Google Font that fits your vibe and language, downloads it locally, and measures `capHeightOffset`.
@@ -97,7 +97,7 @@ Palo 以 `AGENTS.md` 作为统一规范入口，同时兼容各种本地编程�
 
 ---
 
-### Built-In CLI Helpers / 内置字体与配置校验工具
+### Built-In CLI Helpers
 
 Two dedicated scripts back up the AI workflow (and can also be run manually anytime):
 
@@ -125,7 +125,7 @@ Two dedicated scripts back up the AI workflow (and can also be run manually anyt
 
 ---
 
-### Tips for Best Results / 获得最佳效果的小技巧
+### Tips for Best Results
 
 - **Describe mood, not parameters:** Say *"calm Japanese architectural portfolio, warm off-white, sharp grid, lots of breathing room"* instead of guessing CSS pixel values.
 - **Keep `src/config.yaml` comments intact:** `AGENTS.md` instructs the AI to edit fields surgically so the bilingual comments stay helpful for future tweaks.
