@@ -26,11 +26,42 @@ export interface FontMetrics {
   recommendedOffset: number
 }
 
+export interface FontWeightRange {
+  min: number
+  max: number
+  default: number
+}
+
+export interface FontInspection extends FontMetrics {
+  /** CSS em string formatted for src/config.yaml branding.font.capHeightOffset */
+  recommendedOffsetCss: string
+  /** True when the font has an OpenType fvar variable axes table */
+  isVariable: boolean
+  /** Variable weight axis bounds if present */
+  weightRange: FontWeightRange | null
+  /** OS/2 usWeightClass for static fonts */
+  staticWeight: number | null
+  /** Preferred English family name from OpenType name table */
+  familyName: string | null
+}
+
 /**
- * Calculate optimal capHeightOffset based on font metrics
+ * Format a numeric capHeightOffset fraction into a CSS em string.
+ */
+export function formatCapHeightOffset(offset: number): string {
+  if (Math.abs(offset) < 0.005) {
+    return '0em'
+  }
+  const fixed = offset.toFixed(2)
+  return `${fixed === '-0.00' ? '0.00' : fixed}em`
+}
+
+/**
+ * Calculate optimal capHeightOffset based on font metrics.
  *
- * The goal is to center the visual weight of uppercase letters
- * rather than the full bounding box.
+ * Baseline is 0; cap height extends upward to capHeightRatio.
+ * Negative offset shifts text downward when cap center sits above em midpoint,
+ * matching Palo's CSS convention (`translate: 0 var(--font-cap-height-offset)`).
  */
 function calculateOptimalOffset(metrics: {
   capHeightRatio: number
@@ -38,31 +69,12 @@ function calculateOptimalOffset(metrics: {
   descenderRatio: number
   xHeightRatio: number
 }): number {
-  // Calculate the visual center of uppercase letters
-  // We want to shift the text so cap height is centered
+  const capCenterFromBaseline = metrics.capHeightRatio / 2
+  const emCenterFromBaseline = (metrics.ascenderRatio + metrics.descenderRatio) / 2
 
-  // Typical baseline offset adjustment (empirical)
-  // Negative values push text down, positive up
-  const idealCenterRatio = 0.5
+  let offset = emCenterFromBaseline - capCenterFromBaseline
 
-  // Calculate current center of cap height relative to total bounding box
-  const capTopFromBaseline = metrics.ascenderRatio
-  const capBottomFromBaseline = metrics.ascenderRatio - metrics.capHeightRatio
-  const capCenterFromBaseline = (capTopFromBaseline + capBottomFromBaseline) / 2
-
-  // Total height from descender to ascender
-  const totalHeight = metrics.ascenderRatio - metrics.descenderRatio
-
-  // Where we want the cap center to be (relative to total height)
-  const desiredCapCenter = totalHeight * idealCenterRatio + metrics.descenderRatio
-
-  // Calculate the offset needed
-  // Negative = push text down
-  // Positive = push text up
-  let offset = capCenterFromBaseline - desiredCapCenter
-
-  // Apply some empirical adjustments based on common font characteristics
-  // Fonts with larger x-heights often need slightly different tuning
+  // Fonts with larger x-heights often need slightly smaller shift
   if (metrics.xHeightRatio > 0.5) {
     offset *= 0.9
   } else if (metrics.xHeightRatio < 0.45) {
@@ -75,13 +87,40 @@ function calculateOptimalOffset(metrics: {
   return offset
 }
 
-/**
- * Read a font file and extract metrics
- */
-export async function measureFont(fontPath: string): Promise<FontMetrics> {
-  const buffer = fs.readFileSync(fontPath)
-  const font = opentype.parse(buffer)
+interface ParsedFontTables {
+  os2?: {
+    sCapHeight?: number
+    sxHeight?: number
+    usWeightClass?: number
+  }
+  fvar?: {
+    axes?: Array<{
+      tag?: string
+      minValue?: number
+      defaultValue?: number
+      maxValue?: number
+    }>
+  }
+}
 
+interface ParsedFontLike {
+  unitsPerEm: number
+  ascender: number
+  descender: number
+  tables: ParsedFontTables
+  names?: {
+    preferredFamily?: Record<string, string>
+    fontFamily?: Record<string, string>
+  }
+  charToGlyph(ch: string): { path?: { getBoundingBox(): { y2: number } } } | undefined
+}
+
+function parseFontBuffer(buffer: Buffer): ParsedFontLike {
+  const arrayBuffer = buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength)
+  return opentype.parse(arrayBuffer) as unknown as ParsedFontLike
+}
+
+function extractMetricsFromParsedFont(font: ParsedFontLike): FontMetrics {
   const unitsPerEm = font.unitsPerEm
 
   // Get OS/2 table for more accurate metrics if available
@@ -90,22 +129,20 @@ export async function measureFont(fontPath: string): Promise<FontMetrics> {
 
   // Fallback if OS/2 table doesn't have these values
   if (!capHeight || capHeight === 0) {
-    // Measure 'H' glyph as reference for cap height
     const hGlyph = font.charToGlyph('H')
     if (hGlyph?.path) {
       capHeight = hGlyph.path.getBoundingBox().y2
     } else {
-      capHeight = font.ascender * 0.7 // Fallback estimate
+      capHeight = font.ascender * 0.7
     }
   }
 
   if (!xHeight || xHeight === 0) {
-    // Measure 'x' glyph as reference for x-height
     const xGlyph = font.charToGlyph('x')
     if (xGlyph?.path) {
       xHeight = xGlyph.path.getBoundingBox().y2
     } else {
-      xHeight = font.ascender * 0.5 // Fallback estimate
+      xHeight = font.ascender * 0.5
     }
   }
 
@@ -128,6 +165,53 @@ export async function measureFont(fontPath: string): Promise<FontMetrics> {
     xHeightRatio,
     unitsPerEm,
     recommendedOffset,
+  }
+}
+
+/**
+ * Read a font file and extract metrics
+ */
+export async function measureFont(fontPath: string): Promise<FontMetrics> {
+  const buffer = fs.readFileSync(fontPath)
+  const font = parseFontBuffer(buffer)
+  return extractMetricsFromParsedFont(font)
+}
+
+/**
+ * Inspect a font file for both alignment metrics and weight/variable capabilities.
+ */
+export async function inspectFontFile(fontPath: string): Promise<FontInspection> {
+  const buffer = fs.readFileSync(fontPath)
+  const font = parseFontBuffer(buffer)
+  const metrics = extractMetricsFromParsedFont(font)
+
+  const axes = font.tables.fvar?.axes ?? []
+  const isVariable = axes.length > 0
+  const wghtAxis = axes.find((axis) => axis.tag === 'wght')
+  const weightRange: FontWeightRange | null =
+    wghtAxis &&
+    typeof wghtAxis.minValue === 'number' &&
+    typeof wghtAxis.maxValue === 'number'
+      ? {
+          min: wghtAxis.minValue,
+          max: wghtAxis.maxValue,
+          default:
+            typeof wghtAxis.defaultValue === 'number' ? wghtAxis.defaultValue : wghtAxis.minValue,
+        }
+      : null
+
+  const rawWeightClass = font.tables.os2?.usWeightClass
+  const staticWeight = typeof rawWeightClass === 'number' ? rawWeightClass : null
+  const familyName =
+    font.names?.preferredFamily?.en ?? font.names?.fontFamily?.en ?? null
+
+  return {
+    ...metrics,
+    recommendedOffsetCss: formatCapHeightOffset(metrics.recommendedOffset),
+    isVariable,
+    weightRange,
+    staticWeight,
+    familyName,
   }
 }
 

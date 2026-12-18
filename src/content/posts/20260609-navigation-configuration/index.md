@@ -1,7 +1,7 @@
 ---
 title: Navigation Configuration
 description: Learn how to customize your website's main navigation menu in Palo — edit menu items and social links in src/navigation.ts, tune header appearance in config.yaml, and wire up QR codes, icons, and the launcher.
-publishDate: 2026-06-09
+publishDate: 2026-12-15
 author:
   name: "Pete"
   image: "/branding/avatar.png"

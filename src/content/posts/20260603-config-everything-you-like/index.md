@@ -1,7 +1,7 @@
 ---
 title: "Config Everything You Like"
 description: Complete reference for src/config.yaml — site, branding, navigation, typography, borders, components, portfolio, blog, and contact. One file controls Palo without code changes.
-publishDate: 2026-06-03
+publishDate: 2026-12-17
 author:
   name: "Pete"
   image: "/branding/avatar.png"

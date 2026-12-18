@@ -1,7 +1,7 @@
 ---
 title: Tailwind CSS Typography Guide
 description: A practical guide to using Tailwind CSS utility classes for typography and styling
-publishDate: 2026-06-09
+publishDate: 2026-12-06
 author:
   name: "Pete"
   image: "/branding/avatar.png"

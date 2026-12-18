@@ -1,7 +1,7 @@
 ---
 title: PaloPageHeader Component
 description: Page headers for list pages, static pages, and MDX frontmatter — title, subtitle, bg media, alignment, dividers, navigation theme, and config.yaml defaults.
-publishDate: 2026-06-08
+publishDate: 2026-12-10
 author:
   name: "Pete"
   image: "/branding/avatar.png"

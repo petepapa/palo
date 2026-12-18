@@ -1,7 +1,7 @@
 ---
 title: "Contact Form Setup & Resend Integration"
 description: Learn how to customize your contact form fields, radio/checkbox options, and set up Resend email service with Vercel environment variables — including API key security best practices.
-publishDate: 2026-08-14
+publishDate: 2026-12-14
 author:
   name: "Pete"
   image: "/branding/avatar.png"

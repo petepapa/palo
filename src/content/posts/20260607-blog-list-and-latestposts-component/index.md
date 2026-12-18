@@ -1,7 +1,7 @@
 ---
 title: Blog List and LatestPosts Component
 description: Blog list pages, tag filters, LatestPosts component, and the full config.yaml blog section — pagination, layout spacing, and latestComponent defaults.
-publishDate: 2026-06-07
+publishDate: 2026-12-12
 author:
   name: "Pete"
   image: "/branding/avatar.png"

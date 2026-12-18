@@ -1,404 +1,141 @@
-# Accessible Astro Starter
+# Palo — AI Agent Guide
 
-A ready-to-use, SEO and accessibility-focused Astro starter template with blog and portfolio functionality.
+Palo is a minimalist, accessibility-first Astro 6 theme for creative portfolios, blogs, and artist/studio websites. Its visual design system is **config-driven**: almost every global token (brand identity, colors, typography, spacing, borders, radius, navigation, portfolio/blog layouts, and contact settings) lives in `src/config.yaml`.
 
-## Project Overview
+> **Design Rule for All AI Agents**: Always configure visual style through `src/config.yaml` first before touching component styles. Do **not** invent preset style libraries or split heading/body fonts—work from the user's answers to design a tailored single-font, OKLCH-coherent site.
 
-- **Type**: Starter theme (static site / blog / portfolio)
-- **Output Mode**: Static (SSG)
-- **Homepage**: https://accessible-astro-starter.incluud.dev/
-- **Repository**: https://github.com/incluud/accessible-astro-starter
-
-Check `package.json` for current version and all dependencies.
-
-### Key Dependencies
-
-- `astro` - Framework (Astro 5.x+)
-- `accessible-astro-components` - Core component library
-- `tailwindcss` - Styling (v4.x with Vite plugin)
-- `@astrojs/mdx` - MDX support
-- `@astrojs/sitemap` - XML sitemap generation
-- `astro-icon` - Icon system (using Lucide icon set)
-- ESLint with `eslint-plugin-jsx-a11y` - Accessibility linting
-- Prettier with Astro and Tailwind plugins - Code formatting
-
-## Project Purpose
-
-This is the **flagship starter theme** of the Accessible Astro ecosystem:
-
-- **Target Audience**: Developers building blogs, portfolios, or content-focused websites
-- **Features**: Blog with pagination, project portfolio, contact forms, MDX support
-- **Showcase**: Demonstrates all components from `accessible-astro-components`
-- **WCAG 2.2 AA**: Fully compliant with comprehensive accessibility features
-- **Reference Implementation**: Shows best practices for using the component library
-
-## Dev Environment Setup
-
-1. **Install dependencies**:
-
-   ```bash
-   npm install
-   ```
-
-2. **Start dev server**:
-
-   ```bash
-   npm run dev
-   # or
-   npm start
-   ```
-
-   Server starts at `http://localhost:4321`
-
-3. **Build production site**:
-
-   ```bash
-   npm run build
-   ```
-
-   Output: `./dist/`
-
-4. **Preview production build**:
-   ```bash
-   npm run preview
-   ```
-
-### Workspace Development (Symlinked Components)
-
-This project can work with locally linked `accessible-astro-components`:
-
-- The `astro.config.mjs` automatically detects symlinked packages
-- When symlinks are detected, it enables:
-  - Auto-reload on component changes
-  - Filesystem access to parent directories
-  - Symlink preservation in Vite
-
-**To link local components**:
-
-```bash
-cd ../accessible-astro-components
-npm link
-cd ../accessible-astro-starter
-npm link accessible-astro-components
-```
-
-## Code Style Guidelines
-
-### TypeScript
-
-- Strict mode enabled
-- Path aliases configured for cleaner imports:
-  - `@components` → `./src/components`
-  - `@layouts` → `./src/layouts`
-  - `@assets` → `./src/assets`
-  - `@content` → `./src/content`
-  - `@pages` → `./src/pages`
-  - `@public` → `./public`
-  - `@post-images` → `./public/posts`
-  - `@project-images` → `./public/projects`
-
-### Formatting
-
-- **Prettier** is configured with:
-  - `prettier-plugin-astro`
-  - `prettier-plugin-css-order`
-  - `prettier-plugin-tailwindcss`
-- Run format manually: `npx prettier --write .`
-
-### Linting
-
-- **ESLint** configured with:
-  - `@typescript-eslint/eslint-plugin`
-  - `eslint-plugin-astro`
-  - `eslint-plugin-jsx-a11y` (strict accessibility rules)
-- Check manually: `npx eslint .`
-
-### Styling
-
-- **Tailwind CSS v4** with Vite plugin
-- **SCSS** with custom utilities in `src/assets/scss/`
-- **Modern OKLCH** color system with automatic palette generation
-- Use logical properties (e.g., `inline-start` instead of `left`)
-- Custom properties for theming
-- **Atkinson Hyperlegible** font for improved readability
-
-## Accessibility Requirements
-
-This project follows **WCAG 2.2 AA** standards and serves as a reference implementation.
-
-### Essential Practices
-
-1. **Semantic HTML**: Use appropriate elements (`<button>`, `<nav>`, `<main>`, etc.)
-2. **Keyboard Navigation**: All interactive elements must be keyboard accessible
-3. **Focus Indicators**: Never remove focus outlines without accessible alternatives
-4. **Alt Text**: Provide meaningful alt text for images (or use `alt=""` for decorative images)
-5. **Color Contrast**: Ensure text has 4.5:1 contrast (3:1 for large text)
-6. **ARIA**: Only use ARIA when native HTML is insufficient
-7. **Heading Hierarchy**: Maintain proper h1-h6 order
-8. **Forms**: Use `<label>`, proper input types, and error messages
-9. **Motion**: Respect `prefers-reduced-motion` for all animations
-
-### Testing
-
-- Test with keyboard only (no mouse)
-- Test with screen readers (VoiceOver, NVDA, JAWS)
-- Use ESLint's jsx-a11y rules to catch common issues
-- Check color contrast ratios
-- Verify `prefers-reduced-motion` is respected
-- Test responsive design on mobile
-
-## File Structure
-
-```
-src/
-├── components/          # Custom project-specific components
-│   ├── Header.astro
-│   ├── Footer.astro
-│   ├── Navigation.astro
-│   ├── SiteMeta.astro       # SEO component
-│   ├── ColorContrast.astro  # WCAG contrast checker
-│   ├── Featured*.astro      # Content showcase components
-│   └── ... (explore for more)
-├── content/             # MDX content collections
-│   └── projects/        # Project portfolio items
-├── layouts/
-│   ├── DefaultLayout.astro    # Main layout
-│   └── MarkdownLayout.astro   # Layout for MDX content
-├── pages/               # Route pages (file-based routing)
-│   ├── index.astro      # Homepage
-│   ├── accessible-components.astro  # Component showcase
-│   ├── blog/
-│   │   ├── [...page].astro    # Blog pagination (dynamic route)
-│   │   └── [post].astro       # Individual blog posts (dynamic route)
-│   ├── contact.astro    # Contact form with validation
-│   ├── color-contrast.astro   # Interactive contrast checker
-│   ├── 404.astro        # Custom 404 page
-│   └── ... (explore for more pages)
-├── assets/
-│   ├── images/          # Project images
-│   ├── img/             # SVG assets
-│   └── scss/            # SCSS utility classes
-├── styles/
-│   └── tailwind.css     # Global Tailwind styles
-├── utils/               # Utility functions
-├── content.config.ts    # Content collections config
-└── env.d.ts             # Type definitions
-
-public/                  # Static assets (served as-is)
-├── fonts/               # Atkinson Hyperlegible web fonts
-├── posts/               # Blog post images
-├── projects/            # Project images
-└── favicon.svg
-```
-
-## Working with Components
-
-### Using Accessible Astro Components
-
-Import from the package:
-
-```astro
 ---
-import { Accordion, AccordionItem, Button, Card, DarkMode, Modal } from 'accessible-astro-components'
+
+## 1. Key Files & Commands
+
+### Core Files
+- `src/config.yaml` — Global site, metadata, branding, colors, single font family, navigation, layout, typography, border, radius, component defaults, portfolio, blog, and contact configuration (validated by Zod at build time via `src/utils/validateConfig.ts`).
+- `src/navigation.ts` — Top navigation links/dropdowns (`navigationItems`) and social links (`socialConfig`).
+- `src/pages/index.astro` — Homepage Hero, Features, CreativeSection, FeaturedProjects, and LatestPosts.
+- `src/contactForm.ts` — Contact form field definitions and options.
+- `src/projectTypes.ts` — Portfolio project type categories and aspect-ratio labels.
+- `src/content/posts/` & `src/content/projects/` — Markdown/MDX content collections with co-located images (`./cover.jpg`).
+- `src/assets/scss/base/_root.scss` & `src/layouts/DefaultLayout.astro` — OKLCH color scale generation and local `@font-face` / CSS custom property injection.
+
+### Essential Commands
+- `npm run dev` — Start local Astro dev server (`http://localhost:4321`) with `config.yaml` HMR validation.
+- `npm run palo:font -- "<Google Font Name>"` — Download a Google Font locally into `public/fonts/`, select optimal variable/static files, and measure `capHeightOffset` + valid `weights`.
+- `npm run palo:check` — Validate `src/config.yaml` schema, verify local font files & weight hints, check public asset paths, and audit OKLCH WCAG 2.2 AA contrast.
+- `npm run build` — Run production static build (`./dist/`).
+- `npm run test:config` / `npm run test:palo-ai` — Run configuration and onboarding script tests.
+
 ---
-```
 
-Many files throughout this project import from `accessible-astro-components`. Check the `/accessible-components` page to see all available components in action.
+## 2. Interactive AI Site Onboarding Protocol
 
-### Creating Custom Components
+Enter this workflow whenever the user asks to initialize, customize, personalize, or set up their site (e.g., *"setup my site"*, *"customize Palo"*, *"帮我搭建网站"*, *"初始化网站"*, *"定制风格"*).
 
-- Place in `src/components/`
-- Use semantic HTML
-- Add proper ARIA attributes when needed
-- Ensure keyboard accessibility
-- Follow existing patterns in the codebase
-- Import and use components from the package when possible
+### Rules for the Interview
+- **Speak in the user's language** (Chinese, English, etc.).
+- **Never dump raw YAML keys or 20 questions at once.** Ask **2–3 natural questions per round** across 3 concise rounds.
+- **Accept vague answers gracefully**: If the user says *"dark minimalist photography site"* or *"温暖有设计感的独立博客"*, propose concrete design choices (font name, hex palette, border/radius feel, layout mode) and ask them to confirm or tweak.
 
-### Component Showcase Page
+### 3-Round Progressive Interview
 
-The `/accessible-components` page (`src/pages/accessible-components.astro`) demonstrates:
+1. **Round 1 · Identity & Purpose (你是谁 & 站点定位)**
+   - What is the site name (and optional tagline / author name)?
+   - What do you do (photographer, designer, musician, developer, studio, writer), and is the focus primarily Portfolio, Blog, or both?
+   - What is the primary site language (English, Chinese, bilingual)?
 
-- All available components from the library
-- Usage examples and code snippets
-- Accessibility features of each component
-- Interactive demos
+2. **Round 2 · Aesthetic Mood & Visual Character (气质与视觉性格)**
+   - What atmosphere or visual references do you like (e.g., Swiss editorial, brutalist industrial, warm magazine, moody dark studio, playful maker)?
+   - Any preferred accent/brand colors, and do you prefer `light`, `dark`, or `auto` (system-following) by default?
+   - Based on Round 1 + Round 2, **propose a bespoke visual direction** for confirmation:
+     - 1 versatile **Google Font** (single family for both headings and body)
+     - `primary` / `secondary` / `neutral` / `outline` hex colors tailored to Palo's OKLCH engine
+     - Typography proportions (`baseFontSize`, `desktopHeadingScale`, `uppercaseDisplayText`), `border`, and `radius` character.
 
-## Content Collections
+3. **Round 3 · Layout, Navigation & Launch Details (版面、导航与收口)**
+   - Portfolio preference: immersive image overlay (`overlay`, `full` width) or clean editorial cards (`standard`, `container` width)? Keep custom circular cursor, smooth scroll, and `Cmd+K` launcher?
+   - Which top menu items should stay (`Home`, `Portfolio`, `Blog`, `Contact`, etc.), and what are your real social links / contact email?
+   - Should the template's demo posts/projects stay for reference or be archived/cleared?
 
-The project uses Astro Content Collections for structured content:
+### No-Terminal / Web Chat Fallback Mode (ChatGPT Web, DeepSeek Web, etc.)
+If you do **not** have shell or file-editing tools:
+1. Run the exact same 3-round interview.
+2. Output:
+   - The exact font install command for the user to run locally: `npm run palo:font -- "<Google Font Name>"`
+   - Exact updated sections (or full file snippets preserving comments) for `src/config.yaml`, `src/navigation.ts`, and `src/pages/index.astro`
+   - The final verification command: `npm run palo:check && npm run dev`
 
-- **Projects**: `src/content/projects/` (7 MDX files)
-- Schema defined in `src/content.config.ts`
-- Use frontmatter for metadata
-- Query with `getCollection()` API
-- Dynamic routes generate pages from collections
+---
 
-### Adding Blog Posts
+## 3. Google Fonts Selection & Installation Rules
 
-Blog posts are in `src/pages/blog/` as Astro files:
+- **Single All-Purpose Font Only**: Palo intentionally uses **one font family** (`branding.font`) across both headings and body text, establishing hierarchy via `weights.body`, `weights.accent`, `weights.heading`, and fluid `typography` scales. Do **not** split heading and body into separate font families.
+- **What Makes a Great Palo Font**:
+  - Must exist on **Google Fonts** (never pick proprietary/non-Google fonts like Avenir, Gotham, or Helvetica Neue).
+  - Must be legible at `16px` paragraph size **and** expressive in large display headings.
+  - Must have wide weight range—ideally a **Variable Font** (`wght` axis spanning e.g. `300..700` or `100..900`) or at least 3 distinct weights covering body (`300`/`400`), accent (`500`), and heading (`600`/`700`/`800`).
+  - Match the user's script/language needs (e.g., Latin geometric/humanist/grotesque/serif/mono, or CJK-capable Google Fonts when needed).
+- **Installation Command**:
+  Always install the chosen font via:
+  ```bash
+  npm run palo:font -- "<Exact Google Font Name>"
+  ```
+  Then copy the printed `name`, `path`, `weights`, and measured `capHeightOffset` into `src/config.yaml` under `branding.font`.
+- **Network Sandbox Rule**:
+  If `palo:font` fails because network access is blocked in your sandbox, **do not** retry blindly or `curl` arbitrary URLs. Tell the user to run `npm run palo:font -- "<Exact Google Font Name>"` in their local terminal and paste back the output, or continue configuring the rest of the files and leave that one command for them to run.
 
-1. Create a new `.astro` file in `src/pages/blog/`
-2. Add frontmatter with `title`, `description`, `publishDate`, etc.
-3. The `[...page].astro` file handles pagination automatically
-4. Add post images to `public/posts/`
+---
 
-### Adding Projects
+## 4. Palo OKLCH Color Engine Contract
 
-Projects are MDX content in `src/content/projects/`:
+`src/assets/scss/base/_root.scss` and `src/layouts/DefaultLayout.astro` generate full palettes from `branding.colors` using CSS Relative Color Syntax in OKLCH. Follow these rules when designing palettes:
 
-1. Create a new `.mdx` file in `src/content/projects/`
-2. Add frontmatter following the schema in `content.config.ts`
-3. Write content in MDX format
-4. Add project images to `public/projects/`
+| Token | How Palo Derives Scales | Design Constraint |
+| --- | --- | --- |
+| `neutral` | `--color-neutral-100` is forced to pure white (`oklch(100% 0 0)`). Levels `200..900` keep your `neutral` chroma `c` and hue `h` at lightness `95%..15%`. | **MUST be low-chroma (`c <= 0.04`)**—use a subtle warm stone, cool slate, or pure gray hex. High-chroma `neutral` values tint every card and dark-mode background (`neutral-900` at L=15%). |
+| `primary` | `100..500` keep `c` and `h` at lightness `90%, 80%, 70%, 60%, 50%`. Light-mode `--link-color` uses **`primary-400` (L=60%)** on white. | Avoid pale yellow/lime/cyan `primary` colors if high link contrast is needed, because `L=60%` on white can fall below 4.5:1 WCAG AA. |
+| `secondary` | `100..500` keep `c` and `h` at lightness `90%, 80%, 70%, 60%, 50%`. Dark-mode `--link-color` uses **`secondary-100` (L=90%)** on `neutral-900`. | Pair `secondary` with `primary` as a complementary or tonal accent that stays crisp when raised to `L=90%` on dark backgrounds. |
+| `outline` | Focus indicator color (`--brand-outline`). | Keep high-visibility (`#ffffff` or crisp accent/contrast color). |
+| `info / success / warning / error` | `_root.scss` applies tuned lightness/chroma curves for semantic alerts. | Keep Palo's defaults unless the user explicitly asks to customize status colors. |
 
-## Key Pages and Features
+---
 
-### Homepage (`index.astro`)
+## 5. Config Parameter Visual Map (`src/config.yaml`)
 
-- Hero section with CTA
-- Featured posts
-- Featured projects
-- Component showcases
+| Design Choice | `src/config.yaml` Fields | Notes |
+| --- | --- | --- |
+| Site identity & URLs | `site.name`, `site.titleSeparator`, `metadata.*` | Keep `metadata.siteUrl` valid URL; `title` & `description` power SEO/OG tags. |
+| Theme & interactions | `site.defaultTheme` (`auto`/`light`/`dark`), `site.darkModeToggle`, `site.launcher`, `site.enableCustomCursor`, `site.hideScrollbar`, `site.smoothWheelScroll`, `site.backToTop` | Match mood: quiet editorial sites often disable custom cursor; playful/studio sites often enable it. |
+| Logo | `branding.logoLight`, `branding.logoDark`, `branding.textLogo`, `branding.logoSize` | If user has no custom image logo, set `logoLight: ''` and `logoDark: ''` and set `textLogo` (supports `**bold**` and `*accent*`, e.g. `Stu**dio**`). |
+| Font & alignment | `branding.font.name`, `branding.font.path`, `branding.font.weights.{body,accent,heading}`, `branding.font.capHeightOffset` | Always populate from `npm run palo:font` output. |
+| Navigation & header | `navigation.fixedHeader`, `navigation.headerBackgroundOpacity`, `navigation.headerBackgroundBlur`, `navigation.desktopMenuAlignment`, `navigation.activeStyle`, `navigation.navList.*` | `activeStyle`: `wavy` / `underline` / `bold` / `boldwavy` / `boldunderline`. |
+| Type scale & voice | `typography.baseFontSize`, `typography.lineHeightScale`, `typography.mobileHeadingScale`, `typography.desktopHeadingScale`, `typography.headingLineHeightScale`, `typography.uppercaseDisplayText` | Dramatic display: `desktopHeadingScale: 1.55–1.75`, `uppercaseDisplayText: true`. Quiet editorial: `1.25–1.4`, `false`. |
+| Geometry (sharp vs soft) | `border.global` + overrides, `radius.global` + overrides (`card`, `button`, `badge`, `modal`, etc.) | Brutalist/Swiss: `radius.global: '0px'`, crisp borders. Friendly/modern: `0.75rem–1.5rem` radius, subtle `0.075rem–0.1rem` borders. |
+| Portfolio presentation | `portfolio.defaults.{layout,width,gap,columns,showTags,showStats}`, `portfolio.{listPage,typePage,tagPage,featuredComponent}` | `layout`: `overlay` (immersive image cards) or `standard` (text below image). `width`: `full` or `container`. |
+| Blog presentation | `blog.pagination`, `blog.defaults`, `blog.listPage`, `blog.latestComponent` | `postDescClass` uses standard Tailwind size classes (`text-base`, `text-lg`, etc.). |
+| Contact form | `contact.{receiveEmail,resendDomain,resendFromLocalPart,resendApiKey}` | Never commit production `RESEND_API_KEY`; leave `resendApiKey: ""` for deployment env vars. |
 
-### Blog (`blog/[...page].astro` and `blog/[post].astro`)
+---
 
-- Pagination support
-- Dynamic routes for individual posts
-- Breadcrumbs navigation
-- Social sharing
+## 6. Safe Editing & Verification Checklist
 
-### Contact Page (`contact.astro`)
+1. **Preserve `src/config.yaml` comments**: Edit fields surgically in place. **Never** overwrite `src/config.yaml` by dumping a comment-stripped YAML object.
+2. **Logo fallback**: When the user has no logo SVG/PNG yet, clear `branding.logoLight` and `branding.logoDark` (`''`) and craft `branding.textLogo`. Optionally generate a minimal SVG favicon at `public/branding/favicon.svg` if requested.
+3. **Clean up demo branding**:
+   - Update `src/navigation.ts`: replace template social links (`socialConfig.items`) and remove showcase-only menu items (`Features` dropdown) if the user wants a clean personal site.
+   - Update `src/pages/index.astro`: replace Palo promotional Hero, Features, and CreativeSection copy with the user's real identity and value proposition.
+4. **Run automated checks**:
+   ```bash
+   npm run palo:check
+   ```
+   - Fix all **Errors** (schema, missing font/weight files, missing assets).
+   - Review **OKLCH contrast warnings** and tune `primary` / `secondary` / `neutral` if needed.
+5. **Verify build / preview**:
+   Run `npm run build` (or `npm run dev`) so the user can inspect the site and request quick follow-up tweaks via HMR.
 
-- Form validation showcase
-- Accessible form components
-- Error handling examples
-- Success page redirect
+---
 
-### Accessible Components (`accessible-components.astro`)
+## 7. Development & Accessibility Standards
 
-- Comprehensive component showcase
-- Live interactive examples
-- Component documentation
-- Accessibility features highlighted
-
-### Color Contrast Checker (`color-contrast.astro`)
-
-- Interactive WCAG contrast checker
-- Real-time contrast ratio calculation
-- Pass/fail indicators for AA and AAA levels
-
-## Deployment
-
-This is a **static site** (SSG) that can be deployed anywhere:
-
-### Popular Options
-
-1. **Netlify**: Drop-in deployment
-   - Build command: `npm run build`
-   - Publish directory: `dist`
-
-2. **Vercel**: Zero-config deployment
-   - Auto-detects Astro
-   - Deploys on push
-
-3. **GitHub Pages**: Free hosting
-   - Configure base path in `astro.config.mjs`
-   - Use GitHub Actions for CI/CD
-
-4. **Cloudflare Pages**: Fast global CDN
-   - Build command: `npm run build`
-   - Output directory: `dist`
-
-### Build Configuration
-
-- Site URL configured in `astro.config.mjs`: `site: 'https://accessible-astro-starter.incluud.dev'`
-- Sitemap automatically generated via `@astrojs/sitemap`
-- Compressed HTML output for performance
-
-## Commit Guidelines
-
-Follow conventional commits format:
-
-```
-type(scope): subject
-
-[optional body]
-
-[optional footer]
-```
-
-**Types**: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`
-
-**Examples**:
-
-- `feat(blog): add social sharing component`
-- `fix(navigation): resolve mobile menu keyboard trap`
-- `docs(readme): update installation instructions`
-- `a11y(forms): improve error message announcements`
-- `style(homepage): update hero section layout`
-
-## PR Instructions
-
-- **Title format**: `[starter] Brief description`
-- **Check before submitting**:
-  - Run `npm run build` - no errors
-  - Check `npx eslint .` - no accessibility violations
-  - Test keyboard navigation
-  - Verify no console errors
-  - Check responsive design on mobile
-  - Test with screen reader if accessibility-related
-  - Verify `prefers-reduced-motion` respected
-- **Include in PR description**:
-  - What changed and why
-  - Any accessibility considerations
-  - Screenshots/videos for UI changes
-  - Testing steps performed
-  - Which pages are affected
-
-## Troubleshooting
-
-### Symlinked Components Not Updating
-
-1. Check if symlink is detected: Look for "Workspace detected" message on dev server start
-2. Verify symlink: `ls -la node_modules/accessible-astro-components`
-3. Try restarting dev server
-4. Clear cache: `rm -rf node_modules/.astro node_modules/.vite`
-
-### Build Failures
-
-1. Clear cache: `rm -rf node_modules/.astro node_modules/.vite`
-2. Reinstall: `rm -rf node_modules && npm install`
-3. Check Node version compatibility (Node 18+)
-4. Verify all images exist in `public/` directory
-5. Check for TypeScript errors: `npx tsc --noEmit`
-
-### Content Collections Not Working
-
-1. Verify schema in `src/content.config.ts`
-2. Check frontmatter matches schema
-3. Restart dev server
-4. Clear Astro cache: `rm -rf node_modules/.astro`
-
-### Styles Not Loading
-
-1. Check Tailwind config: `tailwind.config.js`
-2. Verify Vite plugin in `astro.config.mjs`
-3. Clear cache and rebuild
-4. Check browser console for CSS errors
-
-## Related Projects
-
-This is part of the Accessible Astro ecosystem:
-
-- **[Accessible Astro Components](https://github.com/incluud/accessible-astro-components)**: Component library (dependency)
-- **[Accessible Astro Dashboard](https://github.com/incluud/accessible-astro-dashboard)**: Dashboard theme with auth
-- **[Accessible Astro Docs](https://github.com/incluud/accessible-astro-docs)**: Documentation site
-
-## Resources
-
-- [WCAG 2.2 Guidelines](https://www.w3.org/TR/WCAG22/)
-- [Astro Documentation](https://docs.astro.build/)
-- [Tailwind CSS v4](https://tailwindcss.com/docs)
-- [ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/)
-- [MDX Documentation](https://mdxjs.com/)
-- [Project Roadmap](https://github.com/orgs/incluud/projects/4/views/1)
+- **WCAG 2.2 AA**: Maintain semantic HTML, keyboard navigation, visible focus outlines (`--outline-color`), >= 4.5:1 text contrast, and `prefers-reduced-motion` support.
+- **Styling**: Tailwind CSS v4 (`@tailwindcss/vite`) + SCSS in `src/assets/scss/`. Use CSS logical properties (`inline-start`, `margin-block`, etc.) and CSS custom properties.
+- **Content & Co-located Images**: Keep blog posts in `src/content/posts/<slug>/index.mdx` and projects in `src/content/projects/<slug>/index.mdx` with relative image references (`./cover.jpg`). Palo mirrors co-located images automatically via `npm run copy-images`.
+- **Linting & Formatting**: `npx eslint .` (includes `eslint-plugin-astro` and `eslint-plugin-jsx-a11y`) and `npx prettier --write .`.

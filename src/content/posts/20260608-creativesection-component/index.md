@@ -1,7 +1,7 @@
 ---
 title: CreativeSection Component
 description: Flexible section wrapper with image/video backgrounds, overlay, alignment, dividers, and a content slot — used on the homepage hero and footer brand block.
-publishDate: 2026-06-08
+publishDate: 2026-12-08
 author:
   name: "Pete"
   image: "/branding/avatar.png"

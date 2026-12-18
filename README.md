@@ -19,6 +19,9 @@ Most portfolio themes make your work fit the template. Palo gives you a small de
 
 多数作品集模板会让作品迁就模板；Palo 更像一套围绕作品移动的设计系统。
 
+- **AI-ready onboarding in one prompt**  
+  Copy a single sentence into Codex, Claude Code, Cursor, Antigravity, Cline (or upload `AGENTS.md` + `src/config.yaml` to ChatGPT / DeepSeek) and let your AI interview you to pick a Google Font, design an OKLCH palette, and configure the site.
+
 - **One config file for the visual system**  
   Control site metadata, branding, color tokens, typography, navigation, borders, radius, portfolio lists, blog lists, component defaults, and contact settings from `src/config.yaml`.
 
@@ -87,6 +90,30 @@ Build for production:
 npm run build
 npm run preview
 ```
+
+---
+
+## Set Up with Your AI Agent / 用你的 AI 智能体快速建站
+
+Palo ships with an AI-ready onboarding protocol (`AGENTS.md`) and local font/validation tools so any AI coding agent (Codex, Claude Code, Cursor, Antigravity, Cline, Copilot) or chat model (ChatGPT, DeepSeek) can interview you in 3 quick rounds, pick a custom Google Font and OKLCH color palette, and configure `src/config.yaml` for you.
+
+Copy and send this one-sentence prompt to your AI agent after opening the project:
+
+```text
+Read AGENTS.md and interview me to customize this Palo template into my own website.
+```
+
+中文用户可直接复制发送这一句话：
+
+```text
+阅读 AGENTS.md，通过提问帮我把这个 Palo 模版定制成我的专属网站。
+```
+
+- **Using web chat AI (ChatGPT / DeepSeek web)?** Upload `AGENTS.md` and `src/config.yaml` into the chat. The AI will interview you, give you `npm run palo:font -- "<Font Name>"` to install your chosen font locally, and output your updated config.
+- **Full walkthrough:** [Build Your Personalized Site with AI in One Prompt](src/content/posts/20261218-ai-agent-site-setup/index.md)
+- **Included CLI helpers:**
+  - `npm run palo:font -- "<Google Font Name>"` — Download a Google Font into `public/fonts/` and measure `capHeightOffset` & available weights.
+  - `npm run palo:check` — Validate `src/config.yaml`, check font/asset files, and audit light/dark OKLCH WCAG contrast.
 
 ---
 
@@ -248,17 +275,21 @@ Palo ships with long-form posts that explain how the theme works. Useful startin
 
 | Guide | File |
 | --- | --- |
+| AI agent one-prompt setup | [Build Your Personalized Site with AI in One Prompt](src/content/posts/20261218-ai-agent-site-setup/index.md) |
 | Configuration reference | [Config Everything You Like](src/content/posts/20260603-config-everything-you-like/index.md) |
 | Asset co-location | [Asset Co-Location Guide](src/content/posts/20260611-asset-co-location-guide/index.mdx) |
-| Blog list and latest posts | [Blog List and LatestPosts Component](src/content/posts/20260607-blog-list-and-latestposts-component/index.md) |
+| Navigation | [Navigation Configuration](src/content/posts/20260609-navigation-configuration/index.md) |
+| Contact form | [Contact Form Setup and Resend Integration](src/content/posts/20260814-contact-form-setup/index.md) |
 | Portfolio list and featured projects | [Projects List and FeaturedProjects Component](src/content/posts/20260607-projects-list-and-featuredprojects-component/index.md) |
+| Blog list and latest posts | [Blog List and LatestPosts Component](src/content/posts/20260607-blog-list-and-latestposts-component/index.md) |
 | Hero component | [Hero Component](src/content/posts/20260607-hero-component/index.md) |
-| Creative sections | [CreativeSection Component](src/content/posts/20260608-creativesection-component/index.md) |
 | Page headers | [PaloPageHeader Component](src/content/posts/20260608-palo-page-header-component/index.md) |
 | Detail headers | [PostHeader Component](src/content/posts/20260603-postheader-component/index.md) |
-| Navigation | [Navigation Configuration](src/content/posts/20260609-navigation-configuration/index.md) |
+| Creative sections | [CreativeSection Component](src/content/posts/20260608-creativesection-component/index.md) |
+| Breakout image layouts | [BreakoutImage Component](src/content/posts/20260607-breakoutimage-component/index.mdx) |
+| Tailwind typography | [Tailwind CSS Typography Guide](src/content/posts/20260609-tailwind-typography-guide/index.md) |
 | Icons | [Phosphor Icons Guide](src/content/posts/20260609-phosphor-icons-guide/index.mdx) |
-| Contact form | [Contact Form Setup and Resend Integration](src/content/posts/20260814-contact-form-setup/index.md) |
+| Slogan component | [Slogan Component Beta](src/content/posts/20260609-slogan-component-beta/index.md) |
 
 中文提示：这些文章既是网站内容示例，也是主题使用文档。开源后用户可以在本地站点中直接阅读。
 

@@ -1,7 +1,7 @@
 ---
 title: Slogan Component Beta
 description: Display brand slogans with three variants — default, inline fit-to-width, and seamless marquee scrolling. Covers all props, Footer integration, ResizeObserver behavior, and prefers-reduced-motion handling.
-publishDate: 2026-06-09
+publishDate: 2026-12-04
 author:
   name: "Pete"
   image: "/branding/avatar.png"

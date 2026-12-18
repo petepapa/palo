@@ -1,7 +1,7 @@
 ---
 title: Projects List and FeaturedProjects Component
 description: Portfolio list pages, tag/type filters, FeaturedProjects component, and the full config.yaml portfolio section — pagination, layout, columns, and scene overrides.
-publishDate: 2026-06-07
+publishDate: 2026-12-13
 author:
   name: "Pete"
   image: "/branding/avatar.png"

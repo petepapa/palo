@@ -1,7 +1,7 @@
 ---
 title: Hero Component
 description: Homepage hero with background media, navigation theme, alignment, dividers, and a content slot — used on index.astro with hasHero layout integration.
-publishDate: 2026-06-07
+publishDate: 2026-12-11
 author:
   name: "Pete"
   image: "/branding/avatar.png"

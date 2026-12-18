@@ -1,7 +1,7 @@
 ---
 title: PostHeader Component
 description: Detail-page header for blog posts and portfolio projects — cover image, breadcrumbs, author block, config.yaml defaults, and progressive image loading.
-publishDate: 2026-06-03
+publishDate: 2026-12-09
 author:
   name: "Pete"
   image: "/branding/avatar.png"
